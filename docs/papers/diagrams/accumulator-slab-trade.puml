@@ -1,0 +1,42 @@
+@startuml
+title One output block, two slab widths (forward and dQ)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 15
+skinparam rectangle {
+  RoundCorner 10
+  BorderColor #4B5563
+  FontColor #111827
+  BackgroundColor #F8FAFC
+}
+skinparam ArrowColor #475569
+skinparam ArrowThickness 1.4
+
+rectangle "Output block\n32 x 128 fp32 values" as block
+
+rectangle slab16 [
+8 slabs of 16 columns
+|<#DCFCE7> 16 |<#DCFCE7> 16 |<#DCFCE7> 16 |<#DCFCE7> 16 |<#DCFCE7> 16 |<#DCFCE7> 16 |<#DCFCE7> 16 |<#DCFCE7> 16 |
+]
+rectangle slab128 [
+1 slab of 128 columns
+|<#DCFCE7> all 128 columns held at once |
+]
+
+rectangle "Persistent accumulator\n16 fp32 per lane" as state16 #FEF3C7
+rectangle "Persistent accumulator\n128 fp32 per lane" as state128 #FEF3C7
+
+rectangle "8 passes over the keys\nScore block recomputed\nin each pass" as pass16 #DBEAFE
+rectangle "1 pass over the keys\nScore block\ncomputed once" as pass128 #DBEAFE
+
+block -down-> slab16
+block -down-> slab128
+slab16 -down-> state16
+slab128 -down-> state128
+state16 -down-> pass16
+state128 -down-> pass128
+
+caption Declared state, counted from the source, not allocated registers.\nThe tiles of the score block are not counted.
+@enduml
