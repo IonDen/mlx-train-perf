@@ -17,7 +17,11 @@ from pathlib import Path
 
 import pytest
 
-from mlx_train_perf.plan.calibration import Calibration, load_calibration
+from mlx_train_perf.plan.calibration import (
+    Calibration,
+    load_calibration,
+    stock_attention_calibration_note,
+)
 from mlx_train_perf.plan.estimate import (
     ModelShape,
     TrainConfig,
@@ -646,3 +650,29 @@ def test_real_calibration_data_json_is_never_touched_by_this_test_module() -> No
     calibration)."""
     calib = load_calibration()
     assert "Qwen3-8B" in calib.provenance["fit_source"]
+
+
+# ---------------------------------------------------------------------------
+# The shipped planner text and package data (read-only checks on the real files)
+# ---------------------------------------------------------------------------
+
+
+def test_calibration_note_names_mask_scope_on_0_32_4() -> None:
+    """Bug caught: the note on mlx 0.32.4 going back to the causal-only wording, which
+    leaves out the calls with no mask that the same 0.32.4 change covers."""
+    note = stock_attention_calibration_note("0.32.4")
+    assert note is not None, "mlx 0.32.4 is not a calibrated version: a note is due"
+    assert "causal" in note
+    assert "no mask" in note
+
+
+def test_calibration_fit_source_states_no_unrecorded_cross_model_figure() -> None:
+    """Bug caught: the package data shipping the cross-model accuracy figure again, which
+    no published record backs, or the rewording dropping what the fit was made from (the
+    manifest, the point counts, the Qwen3-8B model)."""
+    fit_source = load_calibration().provenance["fit_source"]
+    assert "within +/-9%" not in fit_source
+    assert "cross-model validated" not in fit_source
+    assert "manifest.json" in fit_source
+    assert "2" in fit_source
+    assert "Qwen3-8B" in fit_source

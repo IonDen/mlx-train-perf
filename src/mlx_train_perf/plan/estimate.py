@@ -6,8 +6,11 @@ pair; chunked is bounded by its fixed vocab tile, not `V`; the kernel never mate
 `(N,V)` at all -- its `custom_function` returns exactly three N-length fp32 arrays,
 `nll_rows, lse, tgt`, see `core/loss.py`). Activation memory has two measured terms: a
 LINEAR one (checkpoint-boundary residuals, per token*hidden*layer, gc-aware) and a
-QUADRATIC one (the O(N^2) attention backward -- mlx's SDPA backward materializes one
-`(N,N)` score matrix at a time -- per head*seq^2, one layer). The quadratic term dominates
+QUADRATIC one (the O(N^2) attention backward -- on the calibrated mlx versions the SDPA
+backward materializes one `(N,N)` score matrix at a time -- per head*seq^2, one layer;
+from mlx 0.32.4 stock attention memory changed in both passes for calls without an array
+mask, causal or no mask, so for those calls this term likely over-states the peak at long
+context). The quadratic term dominates
 peak training memory at long context and is what caps trainable context on MLX regardless
 of the loss layer. Every constant that is NOT derivable from the model's own shape (the two
 activation coefficients + a fixed base transient, AdamW optimizer bytes/param, a fragmentation
@@ -263,9 +266,12 @@ def _attention_bytes(cfg: TrainConfig, shape: ModelShape, calib: Calibration) ->
     """Attention-backward memory, branching on `cfg.attention`.
 
     STOCK (default): quadratic, bytes per (head * seq^2), ONE layer for BOTH gc settings --
-    mlx's O(N^2) SDPA backward materializes one (N,N) score matrix at a time as the backward
-    walks the layer stack. This term dominates peak training memory at long context and caps
-    the trainable context length regardless of the loss layer.
+    on the calibrated mlx versions the O(N^2) SDPA backward materializes one (N,N) score
+    matrix at a time as the backward walks the layer stack. This term dominates peak
+    training memory at long context and caps the trainable context length regardless of
+    the loss layer. From mlx 0.32.4 stock attention memory changed in both passes for calls
+    without an array mask, causal or no mask; for those calls this term likely over-states
+    the peak at long context (the planner warns).
 
     FLASH (0.2.0 opt-in): the analytic O(N.D) saved state (`_flash_saved_state_bytes`) plus
     a fitted LINEAR live-transient term `a_flash * batch * heads * seq`, where `a_flash` is
@@ -552,7 +558,8 @@ def fit_memory_coeffs(
     The analytic small terms (`_lora_bytes` + `_optimizer_bytes` + `_loss_bytes`) are
     KNOWN and subtracted from each measured marginal BEFORE the fit, so only
     base + the activation/attention coefficients are solved for. `a_quad` is one-layer
-    and gc-INDEPENDENT (mlx's O(N^2) SDPA backward materializes one (N,N) at a time);
+    and gc-INDEPENDENT (on the calibrated mlx versions the O(N^2) SDPA backward
+    materializes one (N,N) at a time);
     `grad_checkpoint` selects the linear coefficient (`_ckpt` vs `_full`).
 
     Points are partitioned by `cfg.attention`. STOCK points fit the (base, a_lin, a_quad)

@@ -14,15 +14,20 @@ keywords = [
     "mlx", "apple-silicon", "lora", "qlora", "fine-tuning", "flash-attention",
     "metal", "cross-entropy", "long-context", "sequence-packing", "llm-training",
 ]
-# mlx is pinned exactly: the kernel contract is verified on mlx 0.31.2 and 0.32.0 only
-# (`_compat.VERIFIED_MLX_VERSIONS`). mlx 0.32.4 changed the recurrent path's numerics and
-# is not verified yet, so a range here would let a fresh install resolve a refused mlx.
-dependencies = ["mlx==0.32.0"]
+# Among published releases, this range admits exactly the two verified mlx versions, 0.32.0
+# and 0.32.5 (`_compat.VERIFIED_MLX_VERSIONS`). 0.32.1 to 0.32.4 are left out on purpose:
+# they are not verified (0.32.4 changed the recurrent path's numerics), and a plain range
+# would let a fresh install resolve an mlx the package refuses. The `.*` exclusions also keep
+# out post-releases, pre-releases and four-segment releases of 0.32.1 to 0.32.4 (0.32.4.post1,
+# 0.32.4rc1, 0.32.4.1), and the `<=0.32.5` cap keeps out 0.32.5.post1 and 0.32.5.1. A
+# post-release of 0.32.0 cannot be excluded by a range; the runtime check refuses it.
+dependencies = ["mlx>=0.32.0,!=0.32.1.*,!=0.32.2.*,!=0.32.3.*,!=0.32.4.*,<=0.32.5"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Operating System :: MacOS",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
@@ -41,10 +46,16 @@ fit = ["numpy"]
 # transformers 5.13's auto_factory.py:680 requires an actual class object there
 # (AttributeError: 'str' object has no attribute '__module__'). Verified clean on
 # 5.0.0/5.4.0/5.8.0/5.11.0/5.12.0; verified broken on 5.13.0 (checked against mlx-lm 0.31.3).
-# mlx-lm stays below 0.32: mlx-lm 0.32.x changed the qwen3_5 GatedDelta code
-# (gated_delta_update, GatedDeltaNet and RMSNormGated among it) that the recurrent path
-# mirrors, so the cap moves only after the mirror and its parity tests are redone.
-mlx-lm = ["mlx-lm>=0.31.3,<0.32", "transformers>=5.0,<5.13"]
+# mlx-lm: 0.31.3 and 0.32.2 were verified; 0.32.0 and 0.32.1 were not, so they are left
+# out. The range also admits any later 0.32.x, which nobody has verified: such a release
+# is checked when it is used, by the GatedDelta source gate and by the loader's
+# fail-closed path (a missing private name refuses before mlx_lm.load). <0.33 because
+# the next mlx-lm minor changes the models layout that the adapter's module-path checks
+# and the checked loader depend on. mlx-lm 0.32.x changed the qwen3_5 GatedDelta code
+# the recurrent path mirrors; enable_gated_delta_training compares those sources with
+# its pins at enable time and refuses on a mismatch, or warns when the caller passes
+# allow_unverified_mlx=True.
+mlx-lm = ["mlx-lm>=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33", "transformers>=5.0,<5.13"]
 probe = ["pyobjc-framework-Metal"]
 # Optional external supervision for bench workers (`run_conditions(..., guard=...)`).
 # Pinned exactly: mlx-guard is pre-1.0, where a minor release may change a consumer-visible
@@ -76,6 +87,17 @@ include = [
     "/ROADMAP.md",
     "/LICENSE",
     "/docs/memory-model.md",
+    "/docs/benchmarks.md",
+    "/docs/flash-attention.md",
+    "/docs/for-trainer-authors.md",
+    "/docs/fused-loss.md",
+    "/docs/gated-delta.md",
+    "/docs/long-context-history.md",
+    "/docs/memory-safety.md",
+    "/docs/planner.md",
+    "/docs/sequence-packing.md",
+    "/docs/walkthroughs.md",
+    "/docs/images/training-step-memory.svg",
     # The community contribution kit's submission how-to (backlog 0015).
     "/community-benchmarks/README.md",
 ]
@@ -100,7 +122,10 @@ dev = [
     # transformers>=5.13 breaks `import mlx_lm` (see the mlx-lm extra above for the
     # verified-broken/verified-clean version detail); the mlx-lm and transformers pins
     # here match the extra exactly, so the dev environment tests what the extra promises.
-    "mlx-lm>=0.31.3,<0.32", "transformers>=5.0,<5.13", "pyobjc-framework-Metal",
+    # As there, a later 0.32.x is admitted unverified and is checked at use by the
+    # GatedDelta source gate and the loader's fail-closed path.
+    "mlx-lm>=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33", "transformers>=5.0,<5.13",
+    "pyobjc-framework-Metal",
     # The real-supervisor test lane (`--run-guard`); same exact pin as the `guard` extra.
     "mlx-guard==0.3.0",
 ]
@@ -111,6 +136,7 @@ target-version = "py311"
 extend-exclude = [
     "typings",  # vendored mlx.core stubs (see [tool.mypy] note) -- not ours to lint
     "_artifacts",  # tracked sweep drivers are measurement records, committed as they ran
+    "evidence",  # published run records, kept byte for byte as they ran
 ]
 
 [tool.ruff.lint]

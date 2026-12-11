@@ -27,6 +27,7 @@ from mlx_train_perf.adapters.mlx_lm import (
 )
 from mlx_train_perf.core.loss import DenseHead, QuantizedHead, linear_cross_entropy
 from mlx_train_perf.errors import AdapterError, MissingDependencyError
+from mlx_train_perf.recurrent.reference import PINNED_SOURCE_HASHES
 
 
 def _tiny_llama(*, tie_word_embeddings: bool = False) -> llama.Model:
@@ -55,6 +56,20 @@ def _tiny_qwen3(*, tie_word_embeddings: bool = False) -> qwen3.Model:
         head_dim=16, max_position_embeddings=64,
     )
     return qwen3.Model(args)
+
+
+@pytest.fixture
+def _gated_delta_verified_mlx(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pins the installed mlx to 0.32.0, the version GatedDelta training is verified on,
+    and the mirrored mlx-lm sources to the pinned hashes, so the tests that enable it
+    check their own behaviour on the default, no-opt-in path whatever mlx and mlx-lm the
+    environment holds. The two gates are tested in `test_gated_delta_gate.py` and
+    `test_mirrored_source_gate.py`."""
+    monkeypatch.setattr("mlx_train_perf._compat._installed_mlx_version", lambda: "0.32.0")
+    monkeypatch.setattr(
+        "mlx_train_perf.recurrent.reference.mirrored_source_hashes",
+        lambda: dict(PINNED_SOURCE_HASHES),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -306,6 +321,7 @@ def test_packed_loss_fn_refuses_qwen35() -> None:
         make_packed_loss_fn(model)
 
 
+@pytest.mark.usefixtures("_gated_delta_verified_mlx")
 def test_padded_batch_leaks_no_gradient_into_pad_positions() -> None:
     """Catches: pad rows contaminating valid positions through the causal recurrence/
     conv, or a pad position itself picking up a nonzero gradient through the chunked

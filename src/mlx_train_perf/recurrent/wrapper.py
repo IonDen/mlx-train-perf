@@ -70,10 +70,14 @@ from typing import Any, Literal
 import mlx.core as mx
 from mlx import nn
 
+from mlx_train_perf._compat import check_gated_delta_mlx_verified
 from mlx_train_perf.errors import RecurrentInputError, UnsupportedRecurrentError
 from mlx_train_perf.families import text_args, text_model
 from mlx_train_perf.recurrent.ops import chunked_gated_delta
-from mlx_train_perf.recurrent.reference import sequential_gated_delta
+from mlx_train_perf.recurrent.reference import (
+    check_mirrored_sources_verified,
+    sequential_gated_delta,
+)
 
 _Impl = Literal["chunked", "sequential"]
 _VALID_IMPLS: tuple[str, ...] = ("chunked", "sequential")
@@ -304,10 +308,23 @@ class GatedDeltaTrainingProxy(nn.Module):
         return self.out_proj(out.reshape(B, S, -1))  # type: ignore[no-any-return]
 
 
-def enable_gated_delta_training(model: Any, *, impl: _Impl = "chunked") -> Any:
+def enable_gated_delta_training(
+    model: Any, *, impl: _Impl = "chunked", allow_unverified_mlx: bool = False
+) -> Any:
     """Enable the chunked (or sequential-oracle) GatedDelta training path on a qwen3_5
     model IN PLACE. Replaces every structurally-linear decoder layer's `linear_attn` with
     a `GatedDeltaTrainingProxy` bound to `impl`; returns `model` for convenience.
+
+    GatedDelta training is verified on mlx 0.32.0 with mlx-lm 0.31.3, the mlx-lm code it
+    mirrors. On any other installed mlx, or on an mlx-lm whose mirrored code differs
+    from that (compared by source hash at every call, however mlx-lm was installed), this
+    refuses with `UnverifiedMlxError` before it reads the layers or changes the model,
+    unless `allow_unverified_mlx=True`. The `impl` and model-family checks run first, so
+    bad input raises its own error whatever the versions. The opt-in waives both version
+    checks but still makes them: on an mlx outside the verified set, one `UserWarning`
+    names the installed mlx and the verified set; when the mirrored sources differ, one
+    `UserWarning` names the installed mlx-lm and the changed surfaces (two warnings when
+    both hold); then the call goes on.
 
     `impl`: `"chunked"` (default) routes through `recurrent.ops.chunked_gated_delta`;
     `"sequential"` routes through `recurrent.reference.sequential_gated_delta()` (the
@@ -324,6 +341,7 @@ def enable_gated_delta_training(model: Any, *, impl: _Impl = "chunked") -> Any:
     function has already been called on. Every refusal is raised before any layer is
     mutated -- except double-enable, which legitimately leaves the earlier, successful
     enable call's proxies in place."""
+    # The cheap input checks first, so bad input raises the same error types as 0.9.x.
     if impl not in _VALID_IMPLS:
         raise RecurrentInputError(
             f"unknown impl {impl!r}; expected one of {_VALID_IMPLS}"
@@ -338,6 +356,11 @@ def enable_gated_delta_training(model: Any, *, impl: _Impl = "chunked") -> Any:
         )
 
     trunk = text_model(model)  # raises UnsupportedRecurrentError for any other family
+
+    # Then the version gates, before any layer is read. stacklevel 3: each warning names
+    # the line that called this function.
+    check_gated_delta_mlx_verified(allow_unverified=allow_unverified_mlx, stacklevel=3)
+    check_mirrored_sources_verified(allow_unverified=allow_unverified_mlx, stacklevel=3)
     args = text_args(model)
     try:
         num_experts = args.num_experts

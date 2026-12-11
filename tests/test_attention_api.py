@@ -504,3 +504,23 @@ def test_cold_shape_compiled_grad_recalibrates_without_crash() -> None:
     mx.eval(g)
     assert math.isfinite(mx.abs(g).max().item())
     assert any(key[3] == 2 for key in _FWD_RATE_CACHE), "cold compiled call did not calibrate b=2"
+
+
+def test_kernel_refusal_on_unverified_mlx_names_only_ways_out_that_exist(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`flash_attention` has no `allow_unverified_mlx` argument and no 'chunked' impl.
+    Goes red if its refusal on an unverified mlx offers either, or stops naming
+    impl='reference', or changes error type."""
+    from mlx_train_perf.errors import UnverifiedMlxError  # noqa: PLC0415
+
+    monkeypatch.setattr("mlx_train_perf._compat._installed_mlx_version", lambda: "0.99.0")
+    monkeypatch.setattr(api.mx.metal, "is_available", lambda: True)
+    q, k, v = _rand_qkv(b=1, hq=4, hkv=4, n=16, d=64, seed=17)
+    with pytest.raises(UnverifiedMlxError) as ei:
+        resolve_attention_impl(q, k, v, impl="kernel", causal=True)
+    msg = str(ei.value)
+    assert "0.99.0" in msg
+    assert "impl='reference'" in msg
+    assert "allow_unverified_mlx" not in msg
+    assert "impl='chunked'" not in msg

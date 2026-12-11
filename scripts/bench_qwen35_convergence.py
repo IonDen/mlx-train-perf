@@ -84,6 +84,7 @@ from typing import Any, cast
 
 import mlx.core as mx
 
+from mlx_train_perf import _compat
 from mlx_train_perf.adapters.mlx_lm import make_loss_fn
 from mlx_train_perf.bench.artifacts import (
     condition_identity,
@@ -261,11 +262,19 @@ def _cast_bf16_protecting_a_log(model: Any) -> None:
         )
 
 
-def _load_and_prepare_model(condition: ConvergenceCondition) -> Any:
+def gated_delta_opt_in_needed() -> bool:
+    """True when the installed mlx is outside the versions GatedDelta training is verified
+    on (`GATED_DELTA_VERIFIED_MLX_VERSIONS`): the `enabled` arm then passes
+    `allow_unverified_mlx=True` and the result records that it did."""
+    return _compat._installed_mlx_version() not in _compat.GATED_DELTA_VERIFIED_MLX_VERSIONS
+
+
+def _load_and_prepare_model(condition: ConvergenceCondition) -> tuple[Any, bool]:
     """Load, cast, (conditionally) enable, freeze, and LoRA-inject -- same load-bearing
     order as `bench_qwen35_training.py`'s `_load_and_prepare_model` (see its docstring):
     cast before enable, enable before freeze/LoRA, `mx.eval` after every lazy setup
-    step."""
+    step. Returns the model and whether `enable_gated_delta_training` was called with
+    `allow_unverified_mlx=True` (never for the `stock` arm)."""
     import mlx_lm  # noqa: PLC0415
     from mlx_lm.tuner.utils import linear_to_lora_layers  # noqa: PLC0415
 
@@ -274,8 +283,10 @@ def _load_and_prepare_model(condition: ConvergenceCondition) -> Any:
     )
     _cast_bf16_protecting_a_log(model)
     mx.eval(model.parameters())
+    opted_in = False
     if condition.arm == "enabled":
-        enable_gated_delta_training(model, impl="chunked")
+        opted_in = gated_delta_opt_in_needed()
+        enable_gated_delta_training(model, impl="chunked", allow_unverified_mlx=opted_in)
     mx.random.seed(condition.seed)  # BEFORE freeze/LoRA-injection: their init draws next
     model.freeze()
     linear_to_lora_layers(
@@ -283,7 +294,7 @@ def _load_and_prepare_model(condition: ConvergenceCondition) -> Any:
         {"rank": condition.lora_rank, "dropout": 0.0, "scale": 20.0},
     )
     mx.eval(model.parameters())
-    return model
+    return model, opted_in
 
 
 def _make_reasserting_loss(
@@ -403,7 +414,7 @@ def run_convergence(
     pairs = _load_dataset(condition.data)
     train_pairs, val_pairs = split_held_out(pairs, val_examples=condition.val_examples)
 
-    model = _load_and_prepare_model(condition)
+    model, opted_in = _load_and_prepare_model(condition)
     base_loss = make_loss_fn(model, impl="auto")
     observed_before: list[int] = []
     loss_fn = _make_reasserting_loss(base_loss, observed_before)
@@ -457,6 +468,7 @@ def run_convergence(
         )
 
     return {
+        "gated_delta_allow_unverified_mlx": opted_in,
         "train_info": callback.train_info, "val_info": callback.val_info,
         "num_train_examples": len(train_pairs), "num_val_examples": len(val_pairs),
         "active_before_gb": round(active_before / 1024**3, 4),

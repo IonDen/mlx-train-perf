@@ -32,8 +32,25 @@ from qwen35_tiny import tiny_qwen35
 from recurrent_parity_cases import metrics
 from test_recurrent_fwd_parity import assert_under_pin
 
+from mlx_train_perf import _compat
 from mlx_train_perf.errors import RecurrentInputError
 from mlx_train_perf.recurrent.wrapper import enable_gated_delta_training
+
+
+def _gated_delta_parity_skip_reason(installed: str) -> str | None:
+    """`None` when `installed` is a version GatedDelta training is verified on (the pins
+    below were measured there), otherwise the skip reason."""
+    if installed in _compat.GATED_DELTA_VERIFIED_MLX_VERSIONS:
+        return None
+    verified = ", ".join(sorted(_compat.GATED_DELTA_VERIFIED_MLX_VERSIONS))
+    return (
+        f"installed mlx is {installed}; GatedDelta training is verified on mlx "
+        f"{verified} only"
+    )
+
+
+_SKIP_REASON = _gated_delta_parity_skip_reason(_compat._installed_mlx_version())
+pytestmark = pytest.mark.skipif(_SKIP_REASON is not None, reason=_SKIP_REASON or "")
 
 SEED = 0
 _B, _S = 2, 96

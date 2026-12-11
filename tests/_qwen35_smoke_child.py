@@ -35,6 +35,7 @@ from typing import Any
 import mlx.core as mx
 from mlx.utils import tree_flatten, tree_map_with_path
 
+from mlx_train_perf import _compat
 from mlx_train_perf.core.guards import (
     effective_memory_ceiling,
     install_guardrails,
@@ -132,6 +133,22 @@ class _RecordingCallback:
         return None  # pragma: no cover -- val_dataset=[] means never invoked
 
 
+def _enable_gated_delta(model: Any) -> None:
+    """`enable_gated_delta_training` with `allow_unverified_mlx=True` only when the
+    installed mlx is outside `GATED_DELTA_VERIFIED_MLX_VERSIONS`, and a stdout line saying
+    so when it is used."""
+    installed = _compat._installed_mlx_version()
+    opt_in = installed not in _compat.GATED_DELTA_VERIFIED_MLX_VERSIONS
+    if opt_in:
+        verified = sorted(_compat.GATED_DELTA_VERIFIED_MLX_VERSIONS)
+        print(
+            f"gated delta: allow_unverified_mlx=True (installed mlx {installed}, "
+            f"verified {verified})",
+            flush=True,
+        )
+    enable_gated_delta_training(model, allow_unverified_mlx=opt_in)
+
+
 def main() -> None:
     from mlx.optimizers import Adam  # noqa: PLC0415 -- lazy: smoke-gated heavy deps
     from mlx_lm.tuner.trainer import TrainingArgs, train  # noqa: PLC0415
@@ -159,7 +176,7 @@ def main() -> None:
     model, _tokenizer = load_mlx_lm_model(_MODEL_REPO)  # refuses a `model_file` config
     mx.eval(model.parameters())
     _cast_bf16_preserving_a_log(model)  # BEFORE enable -- see module docstring
-    enable_gated_delta_training(model)
+    _enable_gated_delta(model)
 
     mx.random.seed(11)  # BEFORE freeze/LoRA-injection: their random init draws next
     model.freeze()
