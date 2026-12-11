@@ -20,6 +20,10 @@ training example, kept whole up to `--max-seq-length` instead of being cut to 20
 Model support is Llama, Qwen2 and Qwen3 with full attention; `enable_flash_attention`
 raises `UnsupportedAttentionError` up front on anything else.
 
+On mlx 0.32.4 and 0.32.5, unpacked training ran about 15 to 17% slower with flash attention
+than with stock attention, so on mlx 0.32.5 `--no-flash` is the faster choice; see
+docs/flash-attention.md.
+
 NOTE: `enable_flash_attention` replaces each layer's attention in place and there is no
 undo. Load a fresh copy of the model for inference; a training-configured object raises
 `AttentionInputError` the moment a KV cache appears.

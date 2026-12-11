@@ -6,38 +6,75 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
+A compatibility release. It adds mlx 0.32.5 and mlx-lm 0.32.2 to the versions this package
+installs and runs with, makes the Qwen 3.5 GatedDelta check stricter, and makes one error
+message clearer. It also carries the evidence and benchmark-script fixes listed below.
+
+### Upgrade notes
+- Check which mlx-lm you have. The `mlx-lm` extra now accepts mlx-lm 0.31.3, 0.32.2 and later
+  0.32.x releases. It still excludes 0.32.0 and 0.32.1, and transformers must stay below
+  5.13.
+- If you train Qwen 3.5 with `enable_gated_delta_training`, stay on mlx 0.32.0 with mlx-lm
+  0.31.3, the one pair that path is verified on:
+  `pip install "mlx-train-perf[mlx-lm]" "mlx==0.32.0" "mlx-lm==0.31.3"`. Anywhere else the
+  call raises `UnverifiedMlxError`. Passing `allow_unverified_mlx=True` lets it run and warns,
+  both on an mlx version that is not verified and on mlx-lm code it mirrors that has changed
+  (the warning names the changed code).
+- If you pin mlx yourself, 0.32.0 and 0.32.5 are the versions this release accepts. 0.32.1 to
+  0.32.4 are not.
+- If you use the planner with stock attention on mlx 0.32.5, expect its calibration warning:
+  the stock-attention term was calibrated on mlx 0.31.2 and 0.32.0 only.
+
+### Changed
+- The `mlx` requirement admits 0.32.0 and 0.32.5 and excludes 0.32.1 to 0.32.4. The fused
+  loss, flash attention and sequence packing are verified on both. The planner runs on both,
+  and its stock-attention estimate warns on 0.32.5, where it was not re-calibrated. Adding 0.32.5
+  needed no change to the loss, attention or packing code.
+- The `mlx-lm` extra admits mlx-lm 0.31.3 and 0.32.2, plus later 0.32.x releases that have not
+  been checked here. A later release is checked when you use it, in these two places: the
+  GatedDelta path compares its code, and the model loader refuses to continue if the mlx-lm
+  function it relies on is missing.
+- Qwen 3.5: the fused loss works on mlx-lm 0.31.3 and 0.32.2. mlx-lm 0.32 changed how Qwen 3.5
+  normalizes queries and keys
+  ([mlx-lm #1896](https://github.com/ml-explore/mlx-lm/pull/1896)). Qwen 3.5 training on
+  mlx-lm 0.32.2 without the GatedDelta path follows that newer computation, and the fused loss
+  matches mlx-lm's own loss on both versions. The opt-in GatedDelta path keeps mlx-lm 0.31.3's
+  normalization of queries and keys.
+- `enable_gated_delta_training` now also compares the mlx-lm code its Qwen 3.5 path copies
+  with the code this release was verified against (mlx-lm 0.31.3). If it differs, the call
+  raises `UnverifiedMlxError`; with `allow_unverified_mlx=True` it runs and warns, naming
+  what changed. On mlx-lm 0.32.2 that code differs, so the call refuses without the opt-in.
+- Loading a model whose `config.json` names a `model_file` is refused as before, whichever
+  mlx-lm is installed, and nothing is loaded. If the mlx-lm function that finds the model
+  directory is missing, the error now says which mlx-lm you have and asks for one inside the
+  extra's range.
+
+### Measured on mlx 0.32.5
+The training-step and packing runs were repeated on mlx 0.32.5 with mlx-lm 0.31.3, on an
+M1 Max with 32 GB, on 2026-12-11, with the package at commit 13e5efb. The
+[benchmarks page](https://github.com/IonDen/mlx-train-perf/blob/main/docs/benchmarks.md#measured-on-mlx-0325)
+has the figures, and the
+[evidence README](https://github.com/IonDen/mlx-train-perf/blob/main/evidence/mlx-0.32.5-run-records/README.md#reproduce)
+has the commands to rerun them. This release does not change the loss, attention or packing
+computation those runs used.
+
 ### Added
-- Seven sets of July 2026 run records are committed to this repository on 2026-11-14, in
-  `evidence/2026-07-run-records/`, with a note that separates what each file says from what
-  was added afterwards. They are the runs behind figures the project README carried until
-  2026-11-13, now marked withdrawn in this CHANGELOG and in the ROADMAP. A session is the set
-  of files that share one session id: one launch for the train-step scripts; for the
-  context-sweep script the id marks the recipe.
-  Status: recorded (records published 2026-11-14; chip and run date annotated). The figures
-  stay withdrawn, for these reasons. Some compare arms from two different sessions, and two
-  sessions disagree on flash throughput at 8,192 tokens. The 25.68 GiB step reached a peak
-  above two memory figures. One is the 20 GiB wired cap the benchmark held: a peak above it is
-  not by itself a failure, and the records do not measure wired memory. The other is the wired
-  limit the record shows before the benchmark put its own 20 GiB cap back
-  (`wired_limit_before_reassert_gb`, 24.96 GiB). Two mlx 0.31.2 points (26.23 and 26.47 GiB)
-  are also above 24.96 GiB, and so are two readings from points the memory watchdog stopped
-  (status `aborted_memory_ceiling`): 25.4168 GiB in the stock-attention set and 25.6379 GiB in
-  the sweep at 24,576 tokens. The 2026-07-11 sweep adds three completed stock-attention peaks
-  (25.6808, 26.7864 and 27.5445 GiB) and four aborted readings (28.0754 to 31.2302 GiB) above
-  that line. A peak above 24.96 GiB is not evidence of a safe working size.
-  The 23,040-token sweep point reports `ok` but its second loss is non-finite.
-  In that sweep the last point with finite losses is 22,528 tokens and the last completed
-  stock point is 7,936, but every point was set to two steps, the abort ceilings (23.11 to
-  24.70 GiB) followed free memory at launch, and stock attention completed 8,192 tokens in
-  another session.
-  Some withdrawn figures have no record in that folder: the 10,240 and 9,728 token limits, the
-  "near 10k" launch cap, the "about 45x" ratio, the 0.186 s and 0.576 s timings, and the
-  "about 3900x" ratio.
-  *Updated 2026-11-14:* the 2026-07-11 sweep in `evidence/2026-07-run-records/` is a seventh set.
-  It holds the 9,728-token stock point (27.5445 GiB, above the 24.96 GiB wired limit the
-  record shows) and the "near 10k" launch refusals. It does not hold a completed 10,240-token
-  flash point: flash attention completed up to 9,984 tokens (14.5425 GiB) and was refused at
-  10,240. The figures stay withdrawn.
+- Run records for the figures the README carried until 2026-11-13 are now in the repository.
+  [`evidence/2026-07-run-records/`](https://github.com/IonDen/mlx-train-perf/blob/main/evidence/2026-07-run-records/README.md)
+  holds seven sets of July 2026 runs (published 2026-11-14), and the READMEs of
+  [`evidence/mlx-0.32.4-run-records/`](https://github.com/IonDen/mlx-train-perf/blob/main/evidence/mlx-0.32.4-run-records/README.md)
+  and
+  [`evidence/mlx-0.32.5-run-records/`](https://github.com/IonDen/mlx-train-perf/blob/main/evidence/mlx-0.32.5-run-records/README.md)
+  cover the later runs. Each README says what is in the record files and what was added by
+  hand afterwards: for the July sets, the chip and the run date.
+- The withdrawn figures stay withdrawn. Some compare arms from two different sessions; the
+  25.68 GiB step peaked above the 24.96 GiB wired limit its record shows, and above the 20 GiB
+  wired cap the benchmark held; and the 23,040-token sweep point reports `ok` with a non-finite
+  second loss. The July README lists each caveat.
+- Some withdrawn figures still have no record: the 10,240-token limit, the "about 45x" ratio,
+  the 0.186 s and 0.576 s timings, and the "about 3900x" ratio.
 
 ### Fixed
 - A run of the train-step or packed-training benchmark whose recorded per-step loss
@@ -141,7 +178,7 @@ not been re-measured on 0.32.4; the 0.32.4 figures below come from the new bench
   *Updated 2026-11-14:* records for 7,936 tokens, 23,040 tokens, the 25.68 GiB peak and the
   12.75 GiB peak are now in `evidence/2026-07-run-records/`. The withdrawal stands: 7,936 and
   22,528 are where one two-step sweep stopped, not ceilings, and the 23,040 point has a
-  non-finite loss. The 25.68 GiB step is above both memory figures in the Unreleased entry.
+  non-finite loss. The 25.68 GiB step is above both memory figures in the 0.10.0 entry.
   *Corrected 2026-11-14:* this entry said the 0.32.4 backward is lighter "for causal attention
   only". Per the MLX source at 0.32.4, a call with no mask given as an array (causal, or no
   mask at all) runs MLX's single-kernel attention as a fused forward and a fused backward
@@ -320,6 +357,7 @@ same committed anchors, and no measurement was rerun for this release: the refit
   every measured anchor's training-loop footprint — the weights term plus the measured
   marginal, the quantity the fit models — before the 10% safety cushion is applied, not
   thanks to it.
+  *Withdrawn on 2026-12-11: the 1.4× and 1.6× figures above have no published record.*
 - The refit's never-under-predict check now runs without the 10% cushion, so the shipped
   coefficients themselves must cover every anchor and the cushion stays what it is meant to
   be: margin for allocator fragmentation and run-to-run variance, never cover for fit error.
@@ -369,7 +407,7 @@ suggesting you pre-split your data. Making that unnecessary is what this library
   12,288 tokens, from published records.
   *Updated 2026-11-14:* the 25.68 GiB step now has a record in
   `evidence/2026-07-run-records/`. The withdrawal stands: that step's peak is above both
-  memory figures in the Unreleased entry, so it is not evidence of a size that fits.
+  memory figures in the 0.10.0 entry, so it is not evidence of a size that fits.
 - PyPI metadata that was missing: keywords, and project URLs for the repository, issues and
   changelog.
 
@@ -461,6 +499,8 @@ tokens.
   token set is identical to an unpacked run, and a packed batch matches the same sequences
   run unpacked to 5.0e-4 (pin 2e-2, sized from measured RoPE offset drift). Refuses at
   construction if flash attention is not enabled.
+  *Withdrawn on 2026-12-11: the 5.0e-4 parity figure above has no published record; the
+  tolerance pin (2e-2) stays.*
 - `flash_attention(segments=...)` and a `PACKED` variant of the forward, dQ, and dK/dV
   Metal kernels: block-diagonal causal masking via an O(N) per-token segment id, never a
   materialized mask. Single-segment output is bit-identical to the causal kernels; packed
@@ -576,7 +616,7 @@ The withdrawal stands: the two peaks come from different sessions and are also d
 loss arms. 12.7462 GiB is flash attention with the fused loss, 25.6808 GiB is stock attention
 with the stock loss, the like-for-like flash file with the stock loss reads 15.9153 GiB, and
 the stock-attention run with the fused loss aborted. The 25.6808 GiB peak is above both
-memory figures in the Unreleased entry.
+memory figures in the 0.10.0 entry.
 
 ### Added
 - Flash-attention Metal kernels (forward + backward) for the training path. At seq 8192
@@ -745,6 +785,8 @@ Silicon, with an mlx-lm adapter, a RAM-fit planner, and a benchmark harness.
 - RAM-fit planner that estimates peak training memory and accounts for the O(N^2)
   attention backward that dominates at long context. Fit to measured Qwen3-8B train-step
   peaks and cross-model validated on Llama-3.2-3B to within about 9%.
+  *Withdrawn on 2026-12-11: the "within about 9%" cross-model figure above has no published
+  record.*
 - Benchmark harness and committed scripts for every published number.
 
 ### Known limits
@@ -755,6 +797,7 @@ Silicon, with an mlx-lm adapter, a RAM-fit planner, and a benchmark harness.
   `ROADMAP.md`).
 - Architectures: Llama and Qwen3 only. Training: LoRA / QLoRA. Apple Silicon only.
 
+[0.10.0]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.0
 [0.9.1]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.9.1
 [0.9.0]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.9.0
 [0.8.0]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.8.0

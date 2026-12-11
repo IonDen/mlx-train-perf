@@ -2,6 +2,17 @@
 
 ## Released
 
+### 0.10.0 - 2026-12-11
+- A compatibility release. mlx 0.32.0 and 0.32.5 are verified for the fused loss, flash
+  attention and packing (0.32.1 to 0.32.4 are not admitted). The planner runs on both, and its
+  stock-attention estimate warns on 0.32.5, where it was not re-calibrated. The `mlx-lm` extra
+  admits mlx-lm 0.31.3 and 0.32.2, so the fused loss works on both for Qwen 3.5. Qwen 3.5
+  GatedDelta training stays verified on mlx 0.32.0 with mlx-lm 0.31.3 only; elsewhere
+  `enable_gated_delta_training` refuses unless you pass `allow_unverified_mlx=True`, and then it
+  warns, both on an mlx version that is not verified and on mlx-lm code that differs. The loader's refusal of model code a repository
+  ships is unchanged, with a clearer error. Training-step and packing runs were repeated on mlx
+  0.32.5; the benchmarks page has the figures.
+
 ### 0.9.1 - 2026-10-24
 - A compatibility release. mlx is pinned to 0.32.0, the version the kernels are verified on;
   the `guard` extra moves to mlx-guard 0.3.0; the planner emits a warning (`mlx-train-perf
@@ -61,6 +72,7 @@
   1.09–1.19× (1.22–1.24× cross-model), so fewer configs that fit are refused and
   `--max-seq` / `--max-batch` answers grow accordingly. Refit from the same committed
   anchors, no new measurement; every prediction still covers every measured anchor.
+  *Withdrawn on 2026-12-11: the 1.4× and 1.6× figures above have no published record.*
 - `bench` exits 3 when the only unfinished conditions were refused by a safety guard,
   keeping exit 1 for real errors, so envelope-testing sweeps can be scripted without
   parsing the result JSON.
@@ -103,6 +115,7 @@
   published with the repository shows them. The README gives the mlx 0.32.0 median readings
   (3.00× and 2.95×) and a different estimate from the shortest recorded step (about 2.3×
   and 2.4×), which the README explains.
+  *Withdrawn on 2026-12-11: the 5.0e-4 parity figure above has no published record.*
 
 ### 0.3.1 - 2026-07-15
 - Qwen2 (Qwen2.5 family) support in the flash-attention wrapper. `enable_flash_attention` now
