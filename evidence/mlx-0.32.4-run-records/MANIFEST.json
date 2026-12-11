@@ -1,0 +1,808 @@
+{
+  "transforms": {
+    "path-scrub-v1": "The workspace folder prefix is replaced with <workspace>/, then the home folder prefix with <home>/. No other byte changes. source_sha256 is the hash of the original file, sha256 the hash of the published one.",
+    "path-scrub-v2": "Internal folder paths and internal run names are taken out of the published text: a packing record's identity.data keeps only the dataset file name (its dataset_sha is unchanged and stays the data identity), the summaries get plain titles and their file references name files by file name, and a summary's run-log line is reworded so it no longer names the log file (no summary in this folder has such a line). No other byte changes. source_sha256 stays the hash of the original file."
+  },
+  "records": [
+    {
+      "path": "evidence/mlx-0.32.4-run-records/fused-loss-2026-11-17/q8-s-8192.json",
+      "sha256": "5e165759df35ed39c8a1002cf4552efb84818ff98c00c86ccb3627b921743602",
+      "transform": null,
+      "session_id": "46977993d5ce4d17b9438e36254f642f",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-17T00:22:24+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "9b1af026a323bd03",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 1478ff3fd50dd21f; this record's script_sha is 9b1af026a323bd03. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "01d4a819dab793bf",
+      "code_commit": "39a121cbdf5cb1c2c01c6ba5b1924808a4721cdc",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/fused-loss-2026-11-17/q8-s-8192.provenance.json",
+      "sha256": "4995b314482851070f38683f5bea68395c15eabba2390be7460b26226aab30d4",
+      "source_sha256": "edb03fb19b57870f87dd184d8121e2d9794dfb17263cb856e870fedf12d6cc50",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/fused-loss-2026-11-17/q8-s-8192.mem.json",
+      "sha256": "a7a83f427826ab451e22144db9d603c3cbf424718b639f97a5f94f35fe3f70ae",
+      "source_sha256": "147c817f42969410284d04eaa46818bbdb3e00a81023fd6f3a48f6ca5f1a4e6a",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/fused-loss-2026-11-17/q8-s-8192-sce.json",
+      "sha256": "19aaf4eca834b73ff2e986467be3bbdcd6c8c259cb764d76eba8a5c8c4774fb8",
+      "transform": null,
+      "session_id": "46977993d5ce4d17b9438e36254f642f",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-17T00:32:14+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "9b1af026a323bd03",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 1478ff3fd50dd21f; this record's script_sha is 9b1af026a323bd03. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "01d4a819dab793bf",
+      "code_commit": "39a121cbdf5cb1c2c01c6ba5b1924808a4721cdc",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/fused-loss-2026-11-17/q8-s-8192-sce.provenance.json",
+      "sha256": "f78971f6d0e5a26e0acc226367d46df634ad9000bc51569b9615ae5944222954",
+      "source_sha256": "3d9e538da3d5129ccd28c38158ff5d1f6c6edd298c0cc0699f12e8fd72b0d036",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/fused-loss-2026-11-17/q8-s-8192-sce.mem.json",
+      "sha256": "2fcd055e3eba61eeefde6ee9e336d4b9bbeac5ddb83203c67993278a2bdad6a1",
+      "source_sha256": "6e497bc5b6cc41cd42bc7660efda53ef723a7d413bfa9f16e85cfcc2f1d4ce8b",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-b4.json",
+      "sha256": "f4bfe3d78206b766ae286e17519fb64c6aea42e8fbb2169654da6416efb6cf4e",
+      "source_sha256": "77cff9721b00cf9bd0add3d692fa76ee0daf6db922d9377962dce97a14e5c0e9",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-24T00:15:44+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "7820d4ea89613c4d",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 74e4dc5b88c8ce68; this record's script_sha is 7820d4ea89613c4d. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-b4.provenance.json",
+      "sha256": "5f0a79cdbff2e5a9b1d6465d6a9109a1c38fbab961db8236956cdfc05552edc3",
+      "source_sha256": "42db56f9a01ab17f624499efcc61bd8bc2b84c99cb760f2e73fa8e29d9e879be",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-b4.mem.json",
+      "sha256": "eb5d4444c4311f0746b6978a90052233c780ea0f42e22d2198c6107afb836cf5",
+      "source_sha256": "454c86f388dc05d6886e3a7f5b08f23dbfb9f6b12cc39fe5ed9cbed43c84d774",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-best.json",
+      "sha256": "e80a24a31aa9b9d75d1fa4046aefc77b6f8eb12bed35b4745f6a3af0b49732e0",
+      "source_sha256": "ed46780c1fd7aa919ff98bf36b40b05354fa8c72b049ec326dc2c78b821b2edd",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-24T01:13:08+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "7820d4ea89613c4d",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 74e4dc5b88c8ce68; this record's script_sha is 7820d4ea89613c4d. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-best.provenance.json",
+      "sha256": "c4a388c931d6c7225d228dcfb86b4b168a0ad78be1396e49831f2e3e2c79d557",
+      "source_sha256": "bd3309a45fb8a7605e6099e7f3ad5ec7c774452d2d38966109abad9e5924c62d",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-best.mem.json",
+      "sha256": "572f87cfd4ae5d654cabd60ce41c988f42e5985ff4a81285b75f1c6e550d686b",
+      "source_sha256": "429964bccb43e3d95f5f4999b17717b567002f333a57fe8bf741b049ee9b6de6",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-fit-16.json",
+      "sha256": "ce16e6607cadaac328e1d0c40cd1f7e665e405c82988b5bf835a5a39ff128344",
+      "source_sha256": "af6f97523cb45c936e7cd3774c43da4a83c75943d8b7381b95480e71cef41c3b",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-24T01:10:22+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "7820d4ea89613c4d",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 74e4dc5b88c8ce68; this record's script_sha is 7820d4ea89613c4d. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-fit-16.provenance.json",
+      "sha256": "326923774be830423fafa172032bcc500f50fe9e117397535819dc2e8d931cf1",
+      "source_sha256": "901f8650648a93154933079cc98d85650362d20bd02d2039381885fbbfef66b9",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-fit-16.mem.json",
+      "sha256": "aeaab85f08a840d73ac26b873f885196103742e92c81829df07a32deba896cac",
+      "source_sha256": "aa6cc5715811b4dee55ea8758b08ec9447376683ca229c07f63fb879102a77c2",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-fit-8.json",
+      "sha256": "75283622988f299a0d9bf540c79080ed15d7af0df1cb3347dcfb78a10d34a70c",
+      "source_sha256": "7eb92605d6e71ce9cc256e0258acb4d39173c473b5bdd045d492b5acb11f147a",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-24T01:08:54+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "7820d4ea89613c4d",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 74e4dc5b88c8ce68; this record's script_sha is 7820d4ea89613c4d. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-fit-8.provenance.json",
+      "sha256": "b391b585f53efd151cc3657d45a520be7630907b3c6fdd3a63f0a47d7270f2cc",
+      "source_sha256": "7b23087bb8dd2aae3157ab0114313a6dca9c141ae878a769ac96c44684744440",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/a-fit-8.mem.json",
+      "sha256": "e470256e76dbe0a143d45aac5c10f56731cd71be32655f4e599a72fa8bbfb04a",
+      "source_sha256": "dd760f86fee2fa760368452e059673340ab2f12090b7b05d57baa78da4c6a526",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/b-4096.json",
+      "sha256": "3d5e86e856a4d9fcef379e2b6e2eef87bbe95f41a141dd06c4fc02b80997cd3f",
+      "source_sha256": "28c61b333839b3452dd36d8c99c70b4e7ef944dbc07927b2bd83f3a587b11a7e",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-24T00:29:56+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "7820d4ea89613c4d",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 74e4dc5b88c8ce68; this record's script_sha is 7820d4ea89613c4d. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/b-4096.provenance.json",
+      "sha256": "eb343abec47cb70ec16944b70d44d4ed1d585b2608efbc120b56ef9f995d801b",
+      "source_sha256": "3cb43e581a713818344f8aa2a18db8023b367698a88c929626a5c7b21d1a045e",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/b-4096.mem.json",
+      "sha256": "157cae80602017661a141d6c01ba57c53acbf49cb225bc1915a2d75dc8edf581",
+      "source_sha256": "69a6c90d3152e4a173b54c7a6d0bdeca804c32200f03e3bab81a30ac79887bef",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/b-8192.json",
+      "sha256": "e7be69d5e1ab4c4d29735e1824ab7c4ef6f98bf73d33c04bbedf5f48d9cbbf9b",
+      "source_sha256": "29bf0bc01afe24e89420e50a2d29b008069da6b1461b0fa682b649f7a50e0771",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-24T01:18:43+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "7820d4ea89613c4d",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 74e4dc5b88c8ce68; this record's script_sha is 7820d4ea89613c4d. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/b-8192.provenance.json",
+      "sha256": "f9f144af3a0e69ecacf94cc08b8486fde60549aad60b8c3ab5f13e65c382e087",
+      "source_sha256": "775547a943617c8df761dc97f2d448b0d416cfd9908ba8c521c94ad22937c256",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/b-8192.mem.json",
+      "sha256": "78e5ab7fde1bb9e70ad70dc8c2afd5ff0dc7abeca4b5f4beca09d5634d4547a5",
+      "source_sha256": "6f2f2f8dba879d270c0b7e1b958843a35ad5f94a0d981e5feff9c5c8947639fe",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/c-4096.json",
+      "sha256": "7ba2c65226374dd649aa7d8f52ead706828e6ba9811f5c7aa6d5f709735d65d9",
+      "source_sha256": "94a7822af4180ec22bfa81e201f1866ceac9004a71dd0d2b43350d6a4b8338b2",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-24T00:17:30+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "7820d4ea89613c4d",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 74e4dc5b88c8ce68; this record's script_sha is 7820d4ea89613c4d. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/c-4096.provenance.json",
+      "sha256": "b9c9cb58a9bd361c048a17a0c741480f81e00d67f2a3830feef02517285fe11c",
+      "source_sha256": "2dfa8f5b8bb7418b26d2e0428d227fcdb0cf078f22346be7224a0001f9bbfffc",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/c-4096.mem.json",
+      "sha256": "10bf65575684861d9c4d314d726ce8cf726356bb217e9a423f506fa70dc20261",
+      "source_sha256": "b8b0cd7bec1dfff527b63d3266b4a51c4a49fe5949a25ca54b6879aef627624f",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/c-8192.json",
+      "sha256": "86b4e8577a9ea28677967f80582fcea8109fef5ff7d15c694cfd01d317f7faa2",
+      "source_sha256": "08ab064c2a7f11783299a7b0045817987e993870ce7f1c795f34b2e47537ad82",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-11-24T00:44:36+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "7820d4ea89613c4d",
+      "script_match": false,
+      "script_note": "The harness bytes that wrote this record were not kept. The published harness fingerprints to 74e4dc5b88c8ce68; this record's script_sha is 7820d4ea89613c4d. The harness was edited after this run (gating, provenance and abort handling).",
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/c-8192.provenance.json",
+      "sha256": "a81d26f2dba3b6dacc37987212b1af1ade78731d71a9eee69043f0279453485d",
+      "source_sha256": "6e11a35e63237bb815879b7d91b48aa49d3bc2d7a17cf03687aff2ed076e9496",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/c-8192.mem.json",
+      "sha256": "3c2ea9764801a60b2767883639f8fbb2f45e800fd7fde80b7e62e5117f20b78c",
+      "source_sha256": "5075e573de15c2aae049b074d8ff7a218dd44540c0881aed74e59d28be69a671",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/aborted_arms",
+      "sha256": "824d6578e4966229518dcebb3c24e820e7787fe65897c635ff1cfb2ac65d5505",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/summary.md",
+      "sha256": "1dda8971155d0b03bb3aa331d0be20768fc171d70e8c99ab59d9b3477758b6a8",
+      "transform": "path-scrub-v2",
+      "source_sha256": "acf2d04519f47e1a9aac6149e209787c333118d58a31cdd8f33951cc1028860b"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-11-24/gate_release_n87_20261124T001539.json",
+      "sha256": "6666772adfbd6885d7a8fdde6afac2eaf79e6a488547cd44a18327164071c6ed",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-12-04/b-6144.json",
+      "sha256": "97b73168c3f8512c44cc30aa831d31e1cb839ac6374d7549e920005b41b68192",
+      "source_sha256": "5067cfb920afc1ba9e330cefd0b6dd172ca4a5043410ebd89ca2afce8fcac280",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "ccf49a7c22f140108336500579f20712",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-12-04T11:39:44+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "74e4dc5b88c8ce68",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-12-04/b-6144.provenance.json",
+      "sha256": "0bccf442e8b4c6fa1c1ce87a661a968195fb23ba4aab1d57db04baae15f0550d",
+      "source_sha256": "54eefc619e2f111cefcf13dcc7f6868ebeffd1015bd1f8bb871d3fb25d87137a",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/packing-2026-12-04/b-6144.mem.json",
+      "sha256": "e5fb40841adea2b42b5ced50558bd9973b7a16996665c3ff9d4f646297d52b6e",
+      "source_sha256": "fb50845c8754e85dba3d0321bb6103831a9b6ba0b1446f27ce918a0972a28850",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/attention-pair-2026-12-04/q8-f-8192.json",
+      "sha256": "9d6fe263024d3ca6b832cfbd9e9565dcde3861f307ac72ea8b99c2fb70a79aa7",
+      "transform": null,
+      "session_id": "a244ab75c3054dd5a2f16184ddea439a",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-12-04T11:18:08+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "1478ff3fd50dd21f",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/attention-pair-2026-12-04/q8-f-8192.provenance.json",
+      "sha256": "4ae4a84296408695dd8ae3881bb47efe3c05876c483d9cea141f49307566d67f",
+      "source_sha256": "6d31330a786dbb381923fda5fb13a5c64be73d78d7812e6c458bdb588324f0c4",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/attention-pair-2026-12-04/q8-f-8192.mem.json",
+      "sha256": "db39e4b94524feb64558acf55cc8bc806cd86b37e25c1c96922611d59d253dee",
+      "source_sha256": "8544e4b0df832c38d9ebc0bca0925b3767fb2676045479f1808e1ea94a01d93c",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/attention-pair-2026-12-04/q8-s-8192.json",
+      "sha256": "2cca4ef11f4fc7ee8d8accabc91546370c4532229279650ce87618a20b76e675",
+      "transform": null,
+      "session_id": "a244ab75c3054dd5a2f16184ddea439a",
+      "mlx_version": "0.32.4",
+      "started_at": "2026-12-04T11:29:52+01:00",
+      "script": [
+        "evidence/mlx-0.32.4-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "1478ff3fd50dd21f",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/attention-pair-2026-12-04/q8-s-8192.provenance.json",
+      "sha256": "a3fa2b969d2b1b71790fad435a68a3d37aa5e402117b58f326a42f08b2af2feb",
+      "source_sha256": "5e9df152963f290dcbd1abe2e15e6081c67302ba356f9dba3456005a059be582",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/attention-pair-2026-12-04/q8-s-8192.mem.json",
+      "sha256": "6c4cc97b03b4ca2afa61619c7bccf792d9f3770d8680efaa323c6e09b1c0da9a",
+      "source_sha256": "abf4a940046549a4b886cb64c618fc20e45d1d1df6b023d8b702cd194ef11734",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/attention-pair-2026-12-04/pair-summary.md",
+      "sha256": "297d3ea74e07adc2e5817d6f69e4892c49a489c873ec249427c15c4ca95e6021",
+      "transform": "path-scrub-v2",
+      "source_sha256": "4421d855da3b53c4788f047837be2bff29e341dd1201e7fcb0b81dca8cda1095"
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/harness/n87_arm.py",
+      "sha256": "d88271d7cf261d93dcee532133059c0ec870b9ee0edb37fc175519fe00bba140",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/harness/n87_worker.py",
+      "sha256": "388e4dba4a26ea76405a379654010d7b665e96be51953ef2a315d40a21a81be1",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/harness/n87_model.py",
+      "sha256": "2b7f1f24e34c372c92b95383d5add4b88483e75aba87c69ae3771ac6fff702cd",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/harness/n87_data.py",
+      "sha256": "12b1d38fa3cf7ae84115ebe207d5376f05cfd935c405e6dcf8a8c0b409c851dc",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/harness/n67_arm.py",
+      "sha256": "1478ff3fd50dd21feaa1ba3d87c7ea90a4f194322dd655b1cf3b0f27c08c055d",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.4-run-records/harness/n87_const.py",
+      "sha256": "042e24ef2058a3cd40a12c366830adeb9deabbf79a5e7f96bc41005bd84de02b",
+      "transform": null
+    }
+  ]
+}

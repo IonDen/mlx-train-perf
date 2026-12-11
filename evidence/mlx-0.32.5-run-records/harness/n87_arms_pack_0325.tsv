@@ -1,0 +1,16 @@
+# 0087 pack table for mlx 0.32.5 (run-night-short.sh), in run order; columns as n87_arms.tsv.
+# Rows copied byte for byte from n87_arms.tsv in its order, with b-6144 from n87_arms_fallback.tsv placed before b-8192. Only mlx (0.32.4 -> 0.32.5) and enabled differ.
+# enabled=yes: a-b4, c-4096, b-4096, c-8192, a-fit-8, a-fit-16, a-best, b-6144, b-8192. enabled=no: a-fit-24, a-fit-32, a-best-ctl.
+id	tier	enabled	kind	model	mlx	n	attn	ce	gc	compile	pack	steps	eta_min	cap	floor	gate
+a-b4	1	yes	a_unpacked	mlx-community/Qwen3-8B-4bit	0.32.5	2048	stock	stock	on	yes	4	20	6	25GiB	40	-
+c-4096	1	yes	c_segment	mlx-community/Qwen3-8B-4bit	0.32.5	4096	flash	fused	on	yes	1	20	18	25GiB	40	-
+b-4096	1	yes	b_dense	mlx-community/Qwen3-8B-4bit	0.32.5	4096	stock	fused	on	yes	1	20	20	25GiB	40	-
+c-8192	1	yes	c_segment	mlx-community/Qwen3-8B-4bit	0.32.5	8192	flash	fused	on	yes	1	20	33	25GiB	52	-
+a-fit-8	2	yes	a_fit	mlx-community/Qwen3-8B-4bit	0.32.5	2048	stock	stock	on	yes	8	2	4	25GiB	40	-
+a-fit-16	2	yes	a_fit	mlx-community/Qwen3-8B-4bit	0.32.5	2048	stock	stock	on	yes	16	2	6	25GiB	40	a-fit-8<=12.6
+a-fit-24	2	no	a_fit	mlx-community/Qwen3-8B-4bit	0.32.5	2048	stock	stock	on	yes	24	2	7	25GiB	40	a-fit-16<=15.4
+a-fit-32	2	no	a_fit	mlx-community/Qwen3-8B-4bit	0.32.5	2048	stock	stock	on	yes	32	2	9	25GiB	40	a-fit-16<=12.6
+a-best	2	yes	a_unpacked	mlx-community/Qwen3-8B-4bit	0.32.5	2048	stock	stock	on	yes	best	20	14	25GiB	40	a-fit-8:ok
+a-best-ctl	2	no	a_unpacked	mlx-community/Qwen3-8B-4bit	0.32.5	2048	stock	fused	on	yes	best	20	14	25GiB	40	a-fit-8:ok
+b-6144	3	yes	b_dense	mlx-community/Qwen3-8B-4bit	0.32.5	6144	stock	fused	on	yes	1	20	31	25GiB	50	-
+b-8192	3	yes	b_dense	mlx-community/Qwen3-8B-4bit	0.32.5	8192	stock	fused	on	yes	1	20	45	25GiB	65	-

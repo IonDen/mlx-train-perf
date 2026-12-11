@@ -1,0 +1,32 @@
+{
+  "versions": {
+    "mlx": "0.32.4",
+    "mlx-metal": "0.32.4",
+    "mlx-lm": "0.31.3",
+    "transformers": "5.12.1",
+    "mlx-guard": "0.3.0",
+    "mlx-train-perf": null,
+    "python": "3.13.12",
+    "mlx_imported": "0.32.4"
+  },
+  "hardware": {
+    "hw_model": "MacBookPro18,2",
+    "cpu_brand": "Apple M1 Max",
+    "memsize_bytes": 34359738368,
+    "macos_product_version": "27.2.1",
+    "macos_build_version": "26B131"
+  },
+  "repo": {
+    "path": "<workspace>/mlx-train-perf",
+    "commit": "3d467cc00564165d83c97a1964d9047d1bc515af",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": [],
+    "code_sha": "11447c3edac3dd37"
+  },
+  "started_at": "2026-12-04T11:29:52+01:00",
+  "gate_bar_gib": 19.8,
+  "gate_load_max": 100.0,
+  "errors": {},
+  "finished_at": "2026-12-04T11:39:40+01:00"
+}
