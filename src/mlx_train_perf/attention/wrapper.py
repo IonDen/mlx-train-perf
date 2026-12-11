@@ -5,7 +5,8 @@ post-RoPE attention through `flash_attention` (kernel forward + kernel backward)
 the training-only path this whole 0.2.0 release exists to switch on.
 
 Verified against the installed mlx-lm==0.31.3 (mlx==0.32.0) source (llama/qwen3 2026-07-09,
-qwen2 2026-07-15):
+qwen2 2026-07-15). The kernel runs on the mlx versions in `_compat.VERIFIED_MLX_VERSIONS`
+(0.31.2, 0.32.0 and 0.32.5); the attention surface below is unchanged in mlx-lm 0.32.2:
 
 - **Stock attention surface** (`mlx_lm/models/llama.py::Attention`,
   `mlx_lm/models/qwen2.py::Attention`, `mlx_lm/models/qwen3.py::Attention` -- identical shape;

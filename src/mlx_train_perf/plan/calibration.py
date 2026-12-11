@@ -5,7 +5,7 @@ measurement provenance (machine, macOS, mlx version, measured date) so a `FitRep
 can always show where its non-analytic constants came from. The memory coefficients
 (`base_transient_bytes` and the activation/attention terms) are MEASURED -- fit by
 ordinary least squares from real train-step marginal peaks (Qwen3-8B-4bit context
-sweep; cross-model validated on Llama-3.2-3B) -- and `naive_loss_bytes_per_nv` is an
+sweep) -- and `naive_loss_bytes_per_nv` is an
 empirical fit to a persisted benchmark artifact (see its field docstring).
 `optimizer_bytes_per_param` is analytic (AdamW: two fp32 moments) and `overhead_frac`
 is a fixed safety margin -- those two are the only non-measured constants.
@@ -25,14 +25,14 @@ _PACKAGE = "mlx_train_perf.plan"
 _DATA_FILE = "calibration_data.json"
 
 # The mlx versions the STOCK attention term (`attn_bytes_per_head_token2`, the quadratic
-# O(N^2) SDPA-backward coefficient) was measured on. On mlx 0.32.4 stock causal
-# attention's backward memory grows linearly with seq_len, so the quadratic term
-# over-states the stock causal peak at long context there. Kept apart from
-# `_compat.VERIFIED_MLX_VERSIONS`: a version can be kernel-verified without this
+# O(N^2) SDPA-backward coefficient) was measured on. From mlx 0.32.4, stock attention
+# memory changed in both passes for calls without an array mask (causal or no mask), so
+# for those calls the quadratic term likely over-states the peak at long context. Kept
+# apart from `_compat.VERIFIED_MLX_VERSIONS`: a version can be kernel-verified without this
 # coefficient being re-measured on it.
 STOCK_ATTENTION_CALIBRATED_MLX_VERSIONS: frozenset[str] = frozenset({"0.31.2", "0.32.0"})
 
-# The first mlx release whose stock attention backward memory changed (see above).
+# The first mlx release whose stock attention memory changed (see above).
 _LINEAR_STOCK_BACKWARD_MLX: tuple[int, int, int] = (0, 32, 4)
 
 
@@ -49,8 +49,9 @@ def _release_triple(mlx_version: str) -> tuple[int, int, int] | None:
 def stock_attention_calibration_note(mlx_version: str) -> str | None:
     """The warning text for a stock-attention estimate on `mlx_version`, or None when
     that version is one the stock attention term was calibrated on. Only from mlx 0.32.4
-    on does the text name a direction (an over-statement for causal attention); for any
-    other uncalibrated version it says only that the term was not calibrated there."""
+    on does the text name a direction: likely an over-statement for causal attention; for
+    no mask, per the MLX source, not measured. For any other uncalibrated version it says
+    only that the term was not calibrated there."""
     if mlx_version in STOCK_ATTENTION_CALIBRATED_MLX_VERSIONS:
         return None
     calibrated = " and ".join(sorted(STOCK_ATTENTION_CALIBRATED_MLX_VERSIONS))
@@ -58,9 +59,9 @@ def stock_attention_calibration_note(mlx_version: str) -> str | None:
             f"installed mlx is {mlx_version}")
     release = _release_triple(mlx_version)
     if release is not None and release >= _LINEAR_STOCK_BACKWARD_MLX:
-        return (f"{head}. mlx 0.32.4 changed stock attention's backward memory behavior, "
-                "so for causal attention this estimate likely over-states the peak at "
-                "long context.")
+        return (f"{head}. mlx 0.32.4 changed stock attention's memory behavior in both "
+                "passes for calls without an array mask, so for causal attention or no "
+                "mask this estimate likely over-states the peak at long context.")
     return f"{head}, on which it was not calibrated, so this estimate may be off."
 
 
@@ -75,9 +76,11 @@ class Calibration:
     act_bytes_per_token_hidden_layer_ckpt: float
     act_bytes_per_token_hidden_layer_full: float
     # Quadratic attention-backward memory, bytes per (head * seq^2). ONE layer for BOTH gc
-    # settings (mlx's O(N^2) SDPA backward materializes one (N,N) at a time as the backward
-    # walks the stack). bf16-calibrated (dtype folded into the coefficient). Used by the
-    # STOCK attention branch (`TrainConfig.attention == "stock"`).
+    # settings (on the calibrated mlx versions the O(N^2) SDPA backward materializes one
+    # (N,N) at a time as the backward walks the stack; from mlx 0.32.4 stock attention
+    # memory changed in both passes for calls without an array mask, causal or no mask,
+    # and this term likely over-states those). bf16-calibrated (dtype folded into the
+    # coefficient). Used by the STOCK attention branch (`TrainConfig.attention == "stock"`).
     attn_bytes_per_head_token2: float
     # Linear flash-attention-backward memory, bytes per (head * seq), SPLIT BY LOSS ARM
     # (0.6.0). Used by the FLASH branch (`attention == "flash"`), which replaces the

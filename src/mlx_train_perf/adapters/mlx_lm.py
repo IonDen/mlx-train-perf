@@ -51,7 +51,12 @@ none of these raises `AdapterError` naming the support list. A model whose modul
 DOES match qwen3_5 but whose tree is unexpectedly shaped (a missing
 `language_model.model` / `language_model.args` / similar) raises `UnsupportedRecurrentError`
 instead, out of `families.py`'s own accessors -- both share the common `MlxTrainPerfError`
-base, so a caller catching the package root catches either. `make_packed_loss_fn` supports
+base, so a caller catching the package root catches either. The qwen3_5 module path and
+the parts of its tree read here (`language_model.args.tie_word_embeddings`,
+`language_model.lm_head`, `language_model.model` and its `embed_tokens`) read the same in
+the mlx-lm 0.32.2 source as in 0.31.3; the loss is checked against mlx-lm's own
+`default_loss` on whichever mlx-lm is installed. A head that `Model.shard()` split across
+a distributed group is no `nn.Linear` and is refused. `make_packed_loss_fn` supports
 the same list MINUS qwen3_5 --
 sequence packing threads a `PackedMask` through the flash-attention wrapper, which does
 not wrap qwen3_5's recurrent GatedDelta layers, so a qwen3_5 model is refused there with

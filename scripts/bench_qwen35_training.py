@@ -86,6 +86,7 @@ from typing import Any, Literal, cast
 
 import mlx.core as mx
 
+from mlx_train_perf import _compat
 from mlx_train_perf.adapters.mlx_lm import make_loss_fn
 from mlx_train_perf.bench.artifacts import (
     condition_identity,
@@ -247,7 +248,14 @@ def _cast_bf16_protecting_a_log(model: Any) -> None:
         )
 
 
-def _load_and_prepare_model(condition: TrainCondition) -> Any:
+def gated_delta_opt_in_needed() -> bool:
+    """True when the installed mlx is outside the versions GatedDelta training is verified
+    on (`GATED_DELTA_VERIFIED_MLX_VERSIONS`): the enabled arms then pass
+    `allow_unverified_mlx=True` and the result records that they did."""
+    return _compat._installed_mlx_version() not in _compat.GATED_DELTA_VERIFIED_MLX_VERSIONS
+
+
+def _load_and_prepare_model(condition: TrainCondition) -> tuple[Any, bool]:
     """Load, cast, (conditionally) enable, freeze, and LoRA-inject -- in the
     load-bearing order `bench/worker.py`'s `run_train_step` also uses: the dtype cast
     lands BEFORE `enable_gated_delta_training` (the supported order -- casting after
@@ -255,7 +263,9 @@ def _load_and_prepare_model(condition: TrainCondition) -> Any:
     docstring), `enable_gated_delta_training` BEFORE `freeze()`/`linear_to_lora_layers`
     (LoRA target discovery walks `named_modules()` by path, so the proxy has to already
     be in the tree at injection time), and a forced `mx.eval(model.parameters())` after
-    every lazy setup step so no one-time init cost leaks into the measured window."""
+    every lazy setup step so no one-time init cost leaks into the measured window.
+    Returns the model and whether `enable_gated_delta_training` was called with
+    `allow_unverified_mlx=True` (never for the `stock` arm)."""
     import mlx_lm  # noqa: PLC0415
     from mlx_lm.tuner.utils import linear_to_lora_layers  # noqa: PLC0415
 
@@ -264,9 +274,12 @@ def _load_and_prepare_model(condition: TrainCondition) -> Any:
     )
     _cast_bf16_protecting_a_log(model)
     mx.eval(model.parameters())
+    opted_in = False
     if condition.arm != "stock":
+        opted_in = gated_delta_opt_in_needed()
         enable_gated_delta_training(
-            model, impl=cast('Literal["chunked", "sequential"]', condition.arm)
+            model, impl=cast('Literal["chunked", "sequential"]', condition.arm),
+            allow_unverified_mlx=opted_in,
         )
     mx.random.seed(condition.seed)  # BEFORE freeze/LoRA-injection: their init draws next
     model.freeze()
@@ -275,7 +288,7 @@ def _load_and_prepare_model(condition: TrainCondition) -> Any:
         {"rank": condition.lora_rank, "dropout": 0.0, "scale": 20.0},
     )
     mx.eval(model.parameters())
-    return model
+    return model, opted_in
 
 
 def _synthetic_train_examples(
@@ -373,7 +386,7 @@ def measure_condition(condition: TrainCondition) -> dict[str, object]:
     _require_mlx_lm()
     import mlx.optimizers as optim  # noqa: PLC0415
 
-    model = _load_and_prepare_model(condition)
+    model, opted_in = _load_and_prepare_model(condition)
     base_loss = make_loss_fn(model, impl="auto")
     observed_before: list[int] = []
     loss_fn = _make_reasserting_loss(base_loss, observed_before)
@@ -416,6 +429,7 @@ def measure_condition(condition: TrainCondition) -> dict[str, object]:
     loss_all = [float(cast(float, info["train_loss"])) for info in step_reports]
     return {
         "arm": condition.arm, "seq_len": condition.seq_len, "batch": condition.batch,
+        "gated_delta_allow_unverified_mlx": opted_in,
         "tokens_per_sec_median": (
             round(statistics.median(tokens_per_sec_all), 3) if tokens_per_sec_all else 0.0
         ),

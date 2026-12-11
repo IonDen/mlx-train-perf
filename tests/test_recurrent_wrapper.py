@@ -21,10 +21,25 @@ from mlx_lm.tuner.utils import linear_to_lora_layers
 from qwen35_tiny import tiny_qwen35
 
 from mlx_train_perf.errors import RecurrentInputError, UnsupportedRecurrentError
+from mlx_train_perf.recurrent.reference import PINNED_SOURCE_HASHES
 from mlx_train_perf.recurrent.wrapper import (
     GatedDeltaTrainingProxy,
     enable_gated_delta_training,
 )
+
+
+@pytest.fixture(autouse=True)
+def _gated_delta_verified_mlx(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pins the installed mlx to 0.32.0, the version GatedDelta training is verified on,
+    and the mirrored mlx-lm sources to the pinned hashes, so every test here checks the
+    wrapping mechanics on the default, no-opt-in path against whatever mlx and mlx-lm the
+    environment holds. The two gates are tested in `test_gated_delta_gate.py` and
+    `test_mirrored_source_gate.py`."""
+    monkeypatch.setattr("mlx_train_perf._compat._installed_mlx_version", lambda: "0.32.0")
+    monkeypatch.setattr(
+        "mlx_train_perf.recurrent.reference.mirrored_source_hashes",
+        lambda: dict(PINNED_SOURCE_HASHES),
+    )
 
 
 def test_tiny_model_has_both_flavors():

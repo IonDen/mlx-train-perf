@@ -118,7 +118,7 @@ def resolve_attention_impl(
         raise UnsupportedAttentionError(
             "kernel impl requires Metal (no GPU device available); use impl='reference'."
         )
-    check_mlx_verified(allow_unverified=False)
+    check_mlx_verified(allow_unverified=False, hint="Use impl='reference'.")
 
     return "kernel"
 
