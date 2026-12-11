@@ -8,7 +8,7 @@ New in 0.4.0 and opt-in. Packing concatenates many short sequences into fixed 4,
 
 Loss masking reproduces mlx-lm's unpacked semantics segment by segment, so the supervised token set is identical to an unpacked run. Three sequences packed into one row produce the same token count and a loss within the test's 2e-2 tolerance of the same three run unpacked (the tolerance is sized from measured RoPE offset drift; `tests/test_adapter_packed.py`). Cross-sequence contamination is tested by construction: a test drops the segment mask on purpose and asserts that the loss moves past that tolerance.
 
-Measured on mlx 0.32.0 and a machine annotated as an M1 Max (32 GB), on Alpaca (pinned revision, 4,000-example sample, seed 42), LoRA rank 8, batch 1, gradient checkpointing, bf16, pack length 4,096 (`scripts/bench_packed_training.py`). The records are in [`_artifacts/packed_bench_050/`](https://github.com/IonDen/mlx-train-perf/tree/main/_artifacts/packed_bench_050); they were measured with a development checkout of the package and do not identify the exact code revision. Both Qwen3-8B runs recorded that the machine had less free memory than expected (other programs were running), which can slow a run; the figures are the runs' own.
+Measured on mlx 0.32.0 (the record does not name the chip; M1 Max 32 GB is our statement), on Alpaca (pinned revision, 4,000-example sample, seed 42), LoRA rank 8, batch 1, gradient checkpointing, bf16, pack length 4,096 (`scripts/bench_packed_training.py`). The records are in [`_artifacts/packed_bench_050/`](https://github.com/IonDen/mlx-train-perf/tree/main/_artifacts/packed_bench_050); they were measured with a development checkout of the package and do not identify the exact code revision. Both Qwen3-8B runs recorded that the machine had less free memory than expected (other programs were running), which can slow a run; the figures are the runs' own.
 
 | real tokens/sec | stock batching | packed | ratio |
 |---|---|---|---|
@@ -16,6 +16,8 @@ Measured on mlx 0.32.0 and a machine annotated as an M1 Max (32 GB), on Alpaca (
 | Llama-3.2-3B-4bit | 76.7 | 226.3 | 2.95× |
 
 Samples per hour move the same way: 1,415 → 4,246 on Qwen3-8B and 2,617 → 7,726 on Llama-3.2-3B. "Real tokens" counts sequence content only, never padding or separators. Both arms of each pair ran on the same machine and the same dataset sample.
+
+The figures on this page were measured on mlx 0.32.0 (and mlx 0.32.4 for the attention memory). A re-measure of packing on mlx 0.32.5 is in [the benchmarks page](https://github.com/IonDen/mlx-train-perf/blob/main/docs/benchmarks.md#measured-on-mlx-0325), with its records in [`evidence/mlx-0.32.5-run-records/packing-2026-12-11/`](https://github.com/IonDen/mlx-train-perf/tree/main/evidence/mlx-0.32.5-run-records/packing-2026-12-11).
 
 The ratios above are the median-step readings the records give: 3.00× on Qwen3-8B and 2.95× on Llama-3.2-3B (the median is the middle of the 30 timed steps). Taking the shortest recorded unpacked step instead of the median gives about 2.3× and 2.4×; that is conservative, because the shortest step probably carried fewer tokens than the average. No long run was measured. Our reading, not isolated by any run, is that the stock arm's median includes the first `mx.compile` trace of each batch width, which a long run on the same data would amortize, so we expect a long run to land below the median ratios.
 
