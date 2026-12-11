@@ -1,0 +1,49 @@
+{
+  "max_active_gb": 12.3458,
+  "max_active_plus_cache_gb": 13.7169,
+  "max_cache_gb": 2.3489,
+  "samples": 10142,
+  "interval_s": 0.05,
+  "written_at": "2026-11-17T00:32:10",
+  "arm": "q8-s-8192",
+  "cache_limit_gb": 2.0,
+  "cache_limit_before_gb": 30.4,
+  "compile": true,
+  "allow_unverified_mlx": true,
+  "verification_gate_bypassed": true,
+  "source_run": true,
+  "package_version": "src@01d4a819dab793bf",
+  "mlx_train_perf_file": "<workspace>/mlx-train-perf/src/mlx_train_perf/__init__.py",
+  "code_sha": "01d4a819dab793bf",
+  "provenance": {
+    "versions": {
+      "mlx": "0.32.4",
+      "mlx-metal": "0.32.4",
+      "mlx-lm": "0.31.3",
+      "transformers": "5.12.1",
+      "mlx-guard": "0.3.0",
+      "mlx-train-perf": null,
+      "python": "3.13.12",
+      "mlx_imported": "0.32.4"
+    },
+    "hardware": {
+      "hw_model": "MacBookPro18,2",
+      "cpu_brand": "Apple M1 Max",
+      "memsize_bytes": 34359738368,
+      "macos_product_version": "27.2.1",
+      "macos_build_version": "26B131"
+    },
+    "repo": {
+      "path": "<workspace>/mlx-train-perf",
+      "commit": "39a121cbdf5cb1c2c01c6ba5b1924808a4721cdc",
+      "branch": "main",
+      "dirty": false,
+      "dirty_files": [],
+      "code_sha": "01d4a819dab793bf"
+    },
+    "started_at": "2026-11-17T00:22:24+01:00",
+    "errors": {},
+    "finished_at": "2026-11-17T00:32:10+01:00"
+  },
+  "cache_limit_after_gb": 2.0
+}

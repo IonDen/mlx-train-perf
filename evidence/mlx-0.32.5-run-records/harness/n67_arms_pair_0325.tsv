@@ -1,0 +1,6 @@
+# 0067 same-session pair table for mlx 0.32.5 (run-night-short.sh): q8-f-8192, q8-s-8192, q8-s-8192-sce, in that order; columns as n67_arms.tsv.
+# Rows copied byte for byte: q8-f-8192 from n67_arms_step1.tsv, q8-s-8192 and q8-s-8192-sce from n67_arms.tsv. Only mlx differs (0.32.4 -> 0.32.5).
+id	tier	enabled	kind	model	mlx	n	attn	ce	gc	compile	pack	steps	eta_min	cap	floor	gate
+q8-f-8192	1	yes	train_step	mlx-community/Qwen3-8B-4bit	0.32.5	8192	flash	fused	on	yes	-	7	16	25GiB	40	-
+q8-s-8192	1	yes	train_step	mlx-community/Qwen3-8B-4bit	0.32.5	8192	stock	fused	on	yes	-	7	16	25GiB	40	-
+q8-s-8192-sce	1	yes	train_step	mlx-community/Qwen3-8B-4bit	0.32.5	8192	stock	stock	on	yes	-	7	16	25GiB	40	-

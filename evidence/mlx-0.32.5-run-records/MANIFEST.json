@@ -1,0 +1,764 @@
+{
+  "transforms": {
+    "path-scrub-v1": "The workspace folder prefix is replaced with <workspace>/, then the home folder prefix with <home>/. No other byte changes. source_sha256 is the hash of the original file, sha256 the hash of the published one.",
+    "path-scrub-v2": "Internal folder paths and internal run names are taken out of the published text: a packing record's identity.data keeps only the dataset file name (its dataset_sha is unchanged and stays the data identity), the summaries get plain titles and their file references name files by file name, and the packing summary's run-log line is reworded and no longer names the log file. No other byte changes. source_sha256 stays the hash of the original file."
+  },
+  "records": [
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-f-8192.json",
+      "sha256": "385f074be5a6de1b1fd68f8908e54a87eba083b874ed129aa3045a1f7f9db3d3",
+      "transform": null,
+      "session_id": "0924ac21ecc94353bc6b126130e1ff64",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T10:03:40+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "628a8fba8fcc716d",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-f-8192.provenance.json",
+      "sha256": "71a889f14eee30e7457624c3c978a6195802f8e5d974e0a3d3caa3f6b742cfd5",
+      "source_sha256": "fc63ef204ef4f245e055ef332f669c61f43e5fc015e96f22dc43701be0c73d95",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-f-8192.mem.json",
+      "sha256": "04c36c877ade9b0dba88077443d1d6b0480efbc8fe410e51c3109d1ffcf58a77",
+      "source_sha256": "d201c8a0dc68cc63641ef46970645751aeec997f0532e1addc9f3b9611eefd40",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-s-8192.json",
+      "sha256": "49f44a6af9369b77559113ea621dc9735964c1475f153dc9a55bf3ad2cfea799",
+      "transform": null,
+      "session_id": "0924ac21ecc94353bc6b126130e1ff64",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T10:15:35+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "628a8fba8fcc716d",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-s-8192.provenance.json",
+      "sha256": "afe25852c89969bf84dec44597d7a9d9d8cb2ee9c1b4374c0fee9ecd6b687535",
+      "source_sha256": "5a9d4393d598cd7e81b2a9fe27bcf6e848034e1162b3c8a5af677484ddf908d0",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-s-8192.mem.json",
+      "sha256": "e0b0776e55f0f436e8ccbaf0391ecd865f2e6e34c0b546188547c574ddc1c3e6",
+      "source_sha256": "3f2951ed1704fc47fc875284cf07cd6612b5f21592decfb9b0ca0042a5fd7b8c",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-s-8192-sce.json",
+      "sha256": "94f90453dc5e4d9d657392109d0dfdb6b65b30af17e0f6f1235ea3c5bfb53cde",
+      "transform": null,
+      "session_id": "0924ac21ecc94353bc6b126130e1ff64",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T10:25:23+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "628a8fba8fcc716d",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-s-8192-sce.provenance.json",
+      "sha256": "2fa5843cb9aa94825f3faeb45580bfbc6813b1d519ca1cac8abbec523d9df2cc",
+      "source_sha256": "caed0c94f13cc8be21b6c989725bcd9f80aa4878f11c123c4ada7c94bc9a92db",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/q8-s-8192-sce.mem.json",
+      "sha256": "4d62751ed87fc7681590392f9205e5cb70761c3a0980b867467edd76fa1f8ae1",
+      "source_sha256": "56b9ff139e22c6d4c6331c0a26d3007ea3d8cf2044455768167941e2c3831a84",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/attention-pair-2026-12-11/pair-summary.md",
+      "sha256": "46844b4246fe092f1692febb4032f8dab15079f465dde37a7adc475400890b22",
+      "transform": "path-scrub-v2",
+      "source_sha256": "0e439d49fd5fade730b4a0b9fafa6ccd4593465163af48bcd5506aceef9b339e"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-b4.json",
+      "sha256": "5f6d2a7e6a570d2e1ddea651a95b0c7427c6af1add4f61ad2fdf3c5dc6ae8794",
+      "source_sha256": "e69db877179c1ba18b5ebef73668cc902602d5d6008ce115fb45b0c3b07ce201",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T10:34:42+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-b4.provenance.json",
+      "sha256": "495fd1df4fe9278cedc775e3f125db87b72869284bca6f168786f7bee8e3dce9",
+      "source_sha256": "5b2adb262c9aed01679c9137d1968f0fe3c102624362c203f878e071ccbfcff7",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-b4.mem.json",
+      "sha256": "ba49aaaf8675bf513ff855c3cf12266c03d2f3b15a88aed124e035243e52cdb9",
+      "source_sha256": "de6763857aaf7e95f38a48e782196cfa055ef33c7fd26b160c8d87b540e81659",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-best.json",
+      "sha256": "756588ecbb8b32d87964942e1e6dab1e2facfe8df0cc078097198281f01f5250",
+      "source_sha256": "b2e3351d7dc047149ae66fffaba80d786ce68e96a04e193ba5d409474db11dbc",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T11:32:53+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-best.provenance.json",
+      "sha256": "73b407c9b9d2e13c0c104d75021dcc27dbde4f99ba10bf8146c0befca92999e8",
+      "source_sha256": "284d83ff5010d6eb42a46be935a8300992383627fb9fd8e87a5af12d8a1c4347",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-best.mem.json",
+      "sha256": "accc6bac3476c3b8953d375a27fe659783cb43b2ce405846c2f4ea92178df69c",
+      "source_sha256": "35ed318db2269a534557dcdef1f2d2d9b6a617bdcbe6f399bad2b7c9069f2b42",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-fit-16.json",
+      "sha256": "33e4acc6a3543e54f9895e21378506efd8dfc963f5b3793c3b330b07e83bf189",
+      "source_sha256": "00d630df825c70440e90bd3582c88c5605003e1c4d7494f6042e1eeca126dd52",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T11:30:00+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-fit-16.provenance.json",
+      "sha256": "5e0193c01637046fe5cb36415c4ec242e80e804af33340e222a794776870c835",
+      "source_sha256": "81b2c08921b2c5f03684929a6892922990ec4e9cefed3e62fee09e2c494e3886",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-fit-16.mem.json",
+      "sha256": "1756bed39f6d8027a5abb83c8da79c1989720804767a926c23eb30930cd8405e",
+      "source_sha256": "70e8656d97996cefcd85508149512817aefe78525c1b8bcb44a86fc4c88988f2",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-fit-8.json",
+      "sha256": "c5f37cf80bb8ce544f5ca9536f7da71011102bf55500e4cfd313a75639b71c48",
+      "source_sha256": "2e69a84db88a5d1b7e9a5f4fa0904ea48dbdd5e56ba6ca33936ecbfaa8663bc9",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T11:28:27+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-fit-8.provenance.json",
+      "sha256": "a8c20a81222d880e2f7a4bcd8694bf7f6407e0ca6a03e3192bc1ab6cd0c366fe",
+      "source_sha256": "81a57789587a1e238cd9e5a043501219287304ea39be1edf151a6bc17c518f45",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/a-fit-8.mem.json",
+      "sha256": "7acbd400c956d25e8e6e181de748135076866042fe381fcd04a4ca1d8a9f7b1e",
+      "source_sha256": "f3b40e1b57ce19ecee418835583fe8bdf822f58a383af144cfd99bc024c9288a",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-4096.json",
+      "sha256": "22978c04b0949e499fc3301929ce25228ce40cfe2c759187f01d689a0a40a0df",
+      "source_sha256": "97cddda3c6e42204857ca1a38e9bb3709e55f5334d441103fe1be5f1b52365b4",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T10:49:13+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-4096.provenance.json",
+      "sha256": "123295e45d595e573f5d939e8877098eeef860ded62b522f53130430cff73425",
+      "source_sha256": "bbd3dc92e11e2fd148858e3f526a349b4e752aedea5fca2c98d5286aacecb62c",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-4096.mem.json",
+      "sha256": "5471d789f82f83fa524002022f3e3c0197fe7a70f293b94a647771ea9c3f803c",
+      "source_sha256": "ff9457d32efb76a10294c7c043a3484b69c70e7adb6fe21e39db7c413513fbcc",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-6144.json",
+      "sha256": "70e1905869f6c1fe1790ffe42150355b895549b435a61f03724125de81d1777c",
+      "source_sha256": "0d987d06de2d594ea777f79a61bd6aa1fed672b59de7c32d53446566d54d3648",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T11:38:35+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-6144.provenance.json",
+      "sha256": "921cfb76774dbad2aa44752fd4e184c8d05bbe68f30bccb7f4d77e50c35b283b",
+      "source_sha256": "a024ee4ed4270ac329f9b65c540bd61c80c9ff216721a601b0d47f826ed23359",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-6144.mem.json",
+      "sha256": "d8ea1744b2a6b776785f2f4d7f2f9166a3495c231584e96c4c603ae89dc540a9",
+      "source_sha256": "713a5443ff2c03487b5fe206aab0065c4257fe7072f7e75010f695b159a826fa",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-8192.json",
+      "sha256": "7cf51f948c7aea0855cf950415eddb947c75a9bcc132927d58808b08529861d7",
+      "source_sha256": "7d783ae604ceb5352d90fb988394291c7c668dffa1be7aa1dca77d3ca39c1822",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T12:02:44+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-8192.provenance.json",
+      "sha256": "10187ab058e1581c24c9e9a43b127debac8e5bb554aedb1d2bd0e5e45372aa0e",
+      "source_sha256": "26dd625bec009d3ef14c93d6267e077aabcbf9ea104423cc6345709f95a9d1b3",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-8192.mem.json",
+      "sha256": "41d39395266584e89880c1eb51cdd26ed5f0941cc36ed1ad821c95c6832c28d3",
+      "source_sha256": "a41bd957089f167908832fff431d5c1129e5fa68bd88ce46b6b5f1918c25984b",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/c-4096.json",
+      "sha256": "9c0d4479b322e519b6491cbc27bdcdf9592cdbea700f52b79edd923f4f161e23",
+      "source_sha256": "0634b8314c32c8e690f0c2b865e8bd1b196405610cd67b082ed0ea261a15b97e",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T10:36:35+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/c-4096.provenance.json",
+      "sha256": "5a11e9b71315d8763c9986c5152ef593643c1fe308ec4f6c1a1b1324f1c48bd4",
+      "source_sha256": "8988c5169a64b307b8f32ac9e55518a95d86cd8742945ed72d603f6c6d79e4de",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/c-4096.mem.json",
+      "sha256": "26ba8b259718ff6a3c8000a97e055052ff394ac2a989677409daa3a3fe43f20e",
+      "source_sha256": "89d919c0c35a5e066b2486afb5790b4d8b9dc8f7215125892b8f59720bab46c3",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/c-8192.json",
+      "sha256": "c19c3025970a81f840af882c67846cd6ed1098c1f88888dcadfbafaeff5e864b",
+      "source_sha256": "a9dd5e5fee87872576dfa04caebfa52119a83be43e17703416e47443ea0a9249",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ],
+      "session_id": "34f024902ff74535b50b11e0e8872764",
+      "mlx_version": "0.32.5",
+      "started_at": "2026-12-11T11:04:02+01:00",
+      "script": [
+        "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+        "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+        "evidence/mlx-0.32.5-run-records/harness/n67_arm.py"
+      ],
+      "script_sha": "f37f8f6332d267f9",
+      "script_match": true,
+      "script_note": null,
+      "code_sha": "11447c3edac3dd37",
+      "code_commit": "13e5efbb207195d52c0d7519677350981ce44be0",
+      "code_deps": [
+        "src/mlx_train_perf/bench/worker.py",
+        "src/mlx_train_perf/bench/checkpoint.py",
+        "src/mlx_train_perf/core/loss.py",
+        "src/mlx_train_perf/core/chunked.py",
+        "src/mlx_train_perf/core/naive.py",
+        "src/mlx_train_perf/core/kernel/launch.py",
+        "src/mlx_train_perf/core/kernel/dispatch.py",
+        "src/mlx_train_perf/core/kernel/source.py",
+        "src/mlx_train_perf/core/guards.py",
+        "src/mlx_train_perf/adapters/mlx_lm.py",
+        "src/mlx_train_perf/attention/reference.py",
+        "src/mlx_train_perf/attention/api.py",
+        "src/mlx_train_perf/attention/kernel/source.py",
+        "src/mlx_train_perf/attention/kernel/launch.py",
+        "src/mlx_train_perf/attention/kernel/dispatch.py",
+        "src/mlx_train_perf/attention/wrapper.py",
+        "src/mlx_train_perf/data/packing.py",
+        "src/mlx_train_perf/attention/segments.py",
+        "src/mlx_train_perf/recurrent/ops.py",
+        "src/mlx_train_perf/recurrent/reference.py",
+        "src/mlx_train_perf/recurrent/wrapper.py",
+        "src/mlx_train_perf/families.py"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/c-8192.provenance.json",
+      "sha256": "44262ed4b5ecd94103b08bd8b7e9f63690b8a10f11f11055a5ad2e2219c89b21",
+      "source_sha256": "4fc19c1d347e5fe22d20a17206fd17b020f90caba7e86ec2dfe06eeeab93b084",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/c-8192.mem.json",
+      "sha256": "ec59401746f41ec6050ebcf18ac9f226734d6261af68fbf647e7bd8b27490bc2",
+      "source_sha256": "b862ad511d2937bf8888f1ae97c6d1e3f5b2193841e639bf11eb37e3d1c5ec94",
+      "transform": "path-scrub-v1"
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/b-8192.breach.json",
+      "sha256": "bd41aecbb9eb26aa87805c70f0e652a55afec5ebdba2d66fe64e72efc76f7605",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/packing-2026-12-11/summary.md",
+      "sha256": "9497571c3141922c8f9fc1cd179c90697e06fb654463b945fcb943fffb6ce60b",
+      "source_sha256": "c8199806ef9d9bc3892475120bc8aa6ff3f20b8eb6114481395c75a28fb509fb",
+      "transform": [
+        "path-scrub-v1",
+        "path-scrub-v2"
+      ]
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/harness/n87_arm.py",
+      "sha256": "0b5539867128388509d45d46b618590ac50bff8f6c54ac30c5ac8a26839de2f8",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/harness/n87_worker.py",
+      "sha256": "254100c44f04ac66ccde02d73558262fd004e875d155191cbb04a2410c242be1",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/harness/n87_model.py",
+      "sha256": "2b7f1f24e34c372c92b95383d5add4b88483e75aba87c69ae3771ac6fff702cd",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/harness/n87_data.py",
+      "sha256": "12b1d38fa3cf7ae84115ebe207d5376f05cfd935c405e6dcf8a8c0b409c851dc",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/harness/n67_arm.py",
+      "sha256": "628a8fba8fcc716d79531dbec710fa5a2878eefca1dc1a085dcbe815c5bb8b18",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/harness/n87_const.py",
+      "sha256": "042e24ef2058a3cd40a12c366830adeb9deabbf79a5e7f96bc41005bd84de02b",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/harness/n67_arms_pair_0325.tsv",
+      "sha256": "7c9be98f4562a28a880a7c308f80cbb746b0e280e789a18b861061cc715dc25f",
+      "transform": null
+    },
+    {
+      "path": "evidence/mlx-0.32.5-run-records/harness/n87_arms_pack_0325.tsv",
+      "sha256": "288c70e18e99a3d2e274651a81f4b4d76bff3683da5de54c211685330c9b11a7",
+      "transform": null
+    }
+  ]
+}

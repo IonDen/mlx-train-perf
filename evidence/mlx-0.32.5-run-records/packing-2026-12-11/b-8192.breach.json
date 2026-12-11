@@ -1,0 +1,50 @@
+{
+  "arm": "b-8192",
+  "sampler": "active_plus_cache",
+  "reading": {
+    "active_bytes": 22750923514,
+    "cache_bytes": 744751104,
+    "active_gb": 21.1884,
+    "cache_gb": 0.6936,
+    "active_plus_cache_gb": 21.8821,
+    "monotonic_s": 355023.624895666,
+    "wall_time_s": 1796987003.917581
+  },
+  "reading_is_the_watchdog_value": true,
+  "previous": {
+    "active_bytes": 18644166906,
+    "cache_bytes": 1646264320,
+    "active_gb": 17.3637,
+    "cache_gb": 1.5332,
+    "active_plus_cache_gb": 18.8969,
+    "monotonic_s": 355023.56470375,
+    "wall_time_s": 1796987003.857388,
+    "seconds_before_reading": 0.0602,
+    "elapsed_s": 38.9564
+  },
+  "ceiling_bytes": 22539714560,
+  "ceiling_gb": 20.9917,
+  "ceiling_source": "effective_memory_ceiling",
+  "effective_memory_ceiling_bytes": 22539714560,
+  "available_at_start_bytes": 24687230976,
+  "available_at_start_gb": 22.9918,
+  "watchdog": {
+    "reason": "memory_ceiling",
+    "observed_bytes": 23495674618,
+    "observed_gb": 21.8821,
+    "elapsed_s": 39.017,
+    "seen_monotonic_s": 355023.625200041,
+    "seen_wall_time_s": 1796987003.9178839
+  },
+  "mem_sampler_latest": {
+    "active_bytes": 22750923514,
+    "cache_bytes": 744751104,
+    "active_gb": 21.1884,
+    "cache_gb": 0.6936,
+    "active_plus_cache_gb": 21.8821,
+    "monotonic_s": 355023.625226625,
+    "wall_time_s": 1796987003.917911
+  },
+  "time_time": 1796987003.921005,
+  "time_monotonic": 355023.628320666
+}
