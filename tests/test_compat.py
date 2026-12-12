@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
+from packaging.utils import canonicalize_name
 
 from mlx_train_perf._compat import (
     VERIFIED_MLX_VERSIONS,
@@ -164,31 +165,125 @@ def _mlx_lm_pin_sources() -> dict[str, list[str]]:
 @pytest.mark.parametrize("source", ["mlx-lm extra", "dev group"])
 @pytest.mark.parametrize(
     ("version", "admitted"),
-    [("0.31.2", False), ("0.31.3", True), ("0.32.0", False), ("0.32.1", False),
-     ("0.32.2", True), ("0.32.3", True), ("0.33.0", False)],
+    [
+        ("0.31.2", False),
+        ("0.31.3", True),
+        ("0.32.0", False),
+        ("0.32.0.1", False),
+        ("0.32.0.post1", False),
+        ("0.32.1rc1", False),
+        ("0.32.1", False),
+        ("0.32.1.post1", False),
+        ("0.32.2", True),
+        ("0.32.3", True),
+        ("0.33.0rc1", False),
+        ("0.33.0", False),
+        ("0.33.0.post1", False),
+    ],
 )
 def test_mlx_lm_pin_admits_0_31_3_and_0_32_2_up_and_stops_below_0_33(
     source: str, version: str, admitted: bool
 ) -> None:
-    """Both pins admit mlx-lm from 0.31.3, leave out 0.32.0 and 0.32.1 (never verified),
-    and stop below 0.33, whose models layout the module-path checks and the loader depend
-    on. The GatedDelta training gate compares the mirrored sources at enable time, so an
-    admitted 0.32.x with changed code is refused there. Goes red if the floor moves,
-    either exclusion is dropped, or the cap is widened or dropped."""
+    """Both pins admit mlx-lm 0.31.3, which GatedDelta training is verified on, and 0.32.2.
+    They leave out 0.32.0 and 0.32.1 (never verified) with their pre- and post-releases, and
+    stop below 0.33, whose models layout the module-path checks and the loader depend on.
+    Goes red if the floor moves, if either exclusion is dropped or becomes a plain
+    `!=0.32.0` (which admits 0.32.0.post1 and 0.32.0.1), or if the cap moves either way.
+    Pre-releases are on, as in a resolver run that allows them."""
     spec = _specifier(_mlx_lm_pin_sources()[source], "mlx-lm")
-    assert spec.contains(version) is admitted
+    assert spec.contains(version, prereleases=True) is admitted
 
 
 @pytest.mark.parametrize("source", ["mlx-lm extra", "dev group"])
 @pytest.mark.parametrize(
     ("version", "admitted"),
-    [("4.57.0", False), ("5.0.0", True), ("5.12.0", True), ("5.13.0", False)],
+    [
+        ("4.57.0", False),
+        ("5.0.0", True),
+        ("5.12.1", True),
+        ("5.13.0", False),
+        ("5.13.1", True),
+        ("5.27.1", True),
+    ],
 )
-def test_transformers_pin_stops_below_5_13(source: str, version: str, admitted: bool) -> None:
-    """transformers 5.13 breaks `import mlx_lm` (AutoTokenizer.register with a string class
-    name). Goes red if the <5.13 cap is widened or dropped in either place."""
+def test_transformers_pin_leaves_out_5_13_0_alone(
+    source: str, version: str, admitted: bool
+) -> None:
+    """mlx-lm 0.31.3 fails to import on transformers 5.13.0 and imports on the releases
+    around it. Goes red if the exclusion is dropped, if it grows to all of 5.13, if a cap
+    below the newest release comes back, or if the 5.0 floor moves."""
     spec = _specifier(_mlx_lm_pin_sources()[source], "transformers")
     assert spec.contains(version) is admitted
+
+
+@pytest.mark.parametrize("source", ["mlx-lm extra", "dev group"])
+@pytest.mark.parametrize("name", ["mlx-lm", "transformers"])
+def test_the_mlx_lm_and_transformers_pins_apply_everywhere(source: str, name: str) -> None:
+    """An environment marker drops the requirement where it does not hold, and the range
+    with it. Goes red if either pin gains one, for example `; python_version < "3.14"`."""
+    markers = [
+        str(Requirement(r).marker) for r in _mlx_lm_pin_sources()[source]
+        if Requirement(r).name == name and Requirement(r).marker is not None
+    ]
+    assert markers == []
+
+
+def _transformers_ceilings(requirements: list[str]) -> list[str]:
+    """The transformers requirements that hold an install below a newer release: a URL, or
+    any operator other than a floor (`>=`, `>`) or an exclusion (`!=`)."""
+    ceilings = []
+    for text in requirements:
+        req = Requirement(text)
+        if canonicalize_name(req.name) != "transformers":
+            continue
+        if req.url is not None or any(s.operator not in {">=", ">", "!="} for s in req.specifier):
+            ceilings.append(text)
+    return ceilings
+
+
+@pytest.mark.parametrize(
+    ("requirement", "is_ceiling"),
+    [
+        ("transformers!=5.20.0", False),
+        ("transformers>=5.27.1", False),
+        ("transformers>5.0", False),
+        ("transformers<6", True),
+        ("transformers<=5.12.1", True),
+        ("transformers==5.12.1", True),
+        ("transformers==5.*", True),
+        ("transformers===5.12.1", True),
+        ("transformers~=5.12", True),
+        ("transformers>=5.0,<5.13", True),
+        ("Transformers<6", True),
+        ("transformers @ https://example.com/transformers-5.12.1-py3-none-any.whl", True),
+    ],
+)
+def test_transformers_ceiling_check_allows_only_floors_and_exclusions(
+    requirement: str, is_ceiling: bool
+) -> None:
+    """Goes red if `_transformers_ceilings` stops seeing one kind of ceiling, or starts
+    refusing a raised floor or an excluded release, which is how a bad transformers release
+    is kept out."""
+    assert _transformers_ceilings([requirement]) == ([requirement] if is_ceiling else [])
+
+
+def _every_requirement_list() -> dict[str, list[str]]:
+    pyproject = _pyproject()
+    project = pyproject["project"]
+    lists = {"core dependencies": project["dependencies"]}
+    lists |= {f"{k} extra": v for k, v in project["optional-dependencies"].items()}
+    lists |= {f"{k} group": v for k, v in pyproject["dependency-groups"].items()}
+    return lists
+
+
+def test_no_requirement_list_puts_a_ceiling_on_transformers() -> None:
+    """A ceiling anywhere in the package's requirements holds every install back from newer
+    transformers releases. Goes red if one comes back in the core dependencies, in any extra
+    or in the dev group, as a cap, an exact or compatible pin, or a URL."""
+    lists = _every_requirement_list()
+    assert {"core dependencies", "mlx-lm extra", "dev group"} <= set(lists)
+    found = {name: _transformers_ceilings(reqs) for name, reqs in lists.items()}
+    assert {name: reqs for name, reqs in found.items() if reqs} == {}
 
 
 def test_mlx_lm_extra_and_dev_group_carry_the_same_pins() -> None:
@@ -201,18 +296,6 @@ def test_mlx_lm_extra_and_dev_group_carry_the_same_pins() -> None:
 
 def test_errors_are_package_rooted() -> None:
     assert issubclass(UnverifiedMlxError, MlxTrainPerfError)
-
-
-@pytest.mark.parametrize("source", ["mlx-lm extra", "dev group"])
-@pytest.mark.parametrize("version", ["0.32.0.post1", "0.32.1.post1", "0.32.0.1", "0.32.1rc1"])
-def test_mlx_lm_pin_refuses_post_and_pre_releases_of_the_excluded_versions(
-    source: str, version: str
-) -> None:
-    """mlx-lm 0.32.0 and 0.32.1 were never verified, nor were their post-releases or
-    pre-releases. Goes red if either exclusion is a plain `!=0.32.0` / `!=0.32.1`, which
-    admits `0.32.0.post1`, `0.32.0.1` and (with pre-releases on) `0.32.1rc1`."""
-    spec = _specifier(_mlx_lm_pin_sources()[source], "mlx-lm")
-    assert spec.contains(version, prereleases=True) is False
 
 
 def test_requires_python_has_a_floor_and_no_cap() -> None:
