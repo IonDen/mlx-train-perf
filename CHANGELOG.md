@@ -6,6 +6,66 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-13
+
+A security release: it raises the minimum transformers to 5.17.0. Upgrade if you installed
+the `mlx-lm` extra and your transformers is older than 5.17.0.
+
+### Upgrade notes
+- `pip show transformers` shows your version. To upgrade:
+  `pip install -U "mlx-train-perf[mlx-lm]"`
+- For GatedDelta training, a plain upgrade can move mlx off 0.32.0, so use:
+  `pip install -U "mlx-train-perf[mlx-lm]" "mlx==0.32.0" "mlx-lm==0.31.3"`
+- To stay on huggingface-hub 1.x, add `"huggingface-hub<2"` to the command.
+  That keeps transformers below 5.25.0; see Why.
+- On 0.10.1 you can also upgrade transformers alone: `pip install -U transformers`. 0.10.0
+  and older cap transformers below 5.13, so there upgrade this package.
+- If your environment can take huggingface-hub 2.4 or newer, use transformers 5.25.0 or
+  newer; a fresh install already gets it. The reason is under Why.
+- Still load model folders only from people you trust.
+
+### Changed
+- The `mlx-lm` extra now needs `transformers>=5.17.0` (it was `>=5.0,!=5.13.0`). It also
+  names `packaging>=20.0`, which the version check imports.
+- `load_mlx_lm_model` in `mlx_train_perf.adapters.model_files` now refuses to load with a
+  transformers older than 5.17.0, also when that version breaks the import of mlx-lm. The error
+  prints the upgrade command. The check also catches installs that skip dependency checks.
+  `mlx-train-perf contribute` and the benchmark runner use this loader. So does
+  `examples/finetune_long_context.py`, but it imports mlx-lm first, so there an import error can
+  still come before the check. A model loaded with `mlx_lm.load`, as in the README, is not
+  checked; for those users the extra's new minimum does the work at install time.
+- A CI job now tests transformers 5.17.0, the new minimum.
+
+### Why
+5.17.0 has the fixes for these transformers advisories:
+- [GHSA-69w3-r845-3855](https://github.com/advisories/GHSA-69w3-r845-3855): the `Trainer`
+  class can run code from a checkpoint file it loads. Fixed in 5.0.0rc3.
+- [GHSA-29pf-2h5f-8g72](https://github.com/advisories/GHSA-29pf-2h5f-8g72): a field in a
+  model's config makes `AutoModelForCausalLM` download and run code. Fixed in 5.3.0.
+- [GHSA-fgcw-684q-jj6r](https://github.com/advisories/GHSA-fgcw-684q-jj6r): a model repo can
+  run its own code while it loads, even when the caller said no. Fixed in 5.5.0.
+- [GHSA-xrqw-3rrv-vx5w](https://github.com/advisories/GHSA-xrqw-3rrv-vx5w): saving can write
+  files outside the save folder. Fixed in 5.10.0, which is yanked on PyPI, so 5.10.1 is the
+  first release pip picks.
+- [GHSA-x9r9-c232-4q39](https://github.com/advisories/GHSA-x9r9-c232-4q39): repo code is
+  fetched before the user is asked whether to trust it. The advisory lists versions up to
+  5.8.1, but releases up to 5.16.1 still have the old code. The fix, transformers PR 48620,
+  first shipped in 5.17.0.
+
+Other transformers advisories exist. As of 2026-12-12 we know of two that 5.17.0 does not
+cover, both first fixed in 5.25.0:
+- [GHSA-p9cj-vqc4-6qf6](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6): `transformers
+  serve` loads any model a client names.
+- [GHSA-fv5v-hfxp-5379](https://github.com/advisories/GHSA-fv5v-hfxp-5379): a checkpoint's
+  index file can name files outside the model folder. The advisory names no fixed release.
+  The fix, transformers PR 51138, first shipped in 5.25.0.
+
+This release does not require 5.25.0, because that version needs huggingface-hub 2.4 or
+newer, which would shut out environments that have to keep huggingface-hub below 2.
+
+The loss, attention, packing and planner code did not change, and no published figure
+changed.
+
 ## [0.10.1] - 2026-12-12
 
 A compatibility release. The `mlx-lm` extra no longer caps transformers below 5.13; it leaves
@@ -841,6 +901,7 @@ Silicon, with an mlx-lm adapter, a RAM-fit planner, and a benchmark harness.
   `ROADMAP.md`).
 - Architectures: Llama and Qwen3 only. Training: LoRA / QLoRA. Apple Silicon only.
 
+[0.10.2]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.2
 [0.10.1]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.1
 [0.10.0]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.0
 [0.9.1]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.9.1
