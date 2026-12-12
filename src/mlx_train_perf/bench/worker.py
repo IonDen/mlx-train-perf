@@ -195,9 +195,13 @@ def _require_mlx_lm() -> None:
     imported across modules since it is a tiny, independent fail-fast guard, not
     shared logic. `_load_model` below is the ONLY thing in this function's OWN control
     flow that would otherwise raise a raw `ImportError`; everything else that needs
-    `mlx_lm` (the adapter, `mlx_lm.tuner.*`) reaches its own lazy import naturally."""
+    `mlx_lm` (the adapter, `mlx_lm.tuner.*`) reaches its own lazy import naturally.
+    The import goes through `adapters.model_files.import_mlx_lm`, so a transformers that is
+    too old is reported as that and not as a missing mlx-lm."""
+    from mlx_train_perf.adapters.model_files import import_mlx_lm  # noqa: PLC0415
+
     try:
-        import mlx_lm  # noqa: F401, PLC0415
+        import_mlx_lm()
     except ImportError as exc:
         raise MissingDependencyError(
             "mlx-lm is required for the train_step bench condition; install the "

@@ -1,0 +1,101 @@
+name: lowest-transformers
+# The `mlx-lm` extra admits every transformers release from its floor up. ci.yml tests the
+# locked versions and newest-transformers.yml the newest release, so neither sees a change that
+# needs more than the floor gives. This job installs exactly the floor in both supported
+# environments. It has no schedule; run it by hand when a new mlx-lm or tokenizers release may
+# matter.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/lowest-transformers.yml
+      - pyproject.toml
+      - src/**
+      - tests/**
+permissions:
+  contents: read
+env:
+  # Runner images now ship CPython 3.15 (no wheels for some dependencies); use the verified 3.14.
+  UV_PYTHON: "3.14"
+  # The floor in pyproject.toml; tests/test_compat.py fails when the two differ.
+  TRANSFORMERS_FLOOR: "5.17.0"
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The mlx-lm floor keeps this entry on the 0.32 line; the other entry tests 0.31.3.
+          - name: lowest
+            install: '".[mlx-lm]" "mlx-lm>=0.32.2"'
+          # The published install line for Qwen 3.5 GatedDelta training, on this checkout.
+          - name: GatedDelta pair, lowest
+            install: '".[mlx-lm]" "mlx==0.32.0" "mlx-lm==0.31.3"'
+    steps:
+      - uses: actions/checkout@v4
+        # The steps below run packages resolved from PyPI: keep no token on disk for them.
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: astral-sh/setup-uv@v5
+        with: { enable-cache: false }
+      - name: Install the environment
+        run: |
+          uv venv
+          uv pip install --python .venv -e ${{ matrix.install }} "transformers==$TRANSFORMERS_FLOOR"
+      - name: torch is not installed
+        run: |
+          .venv/bin/python -c '
+          from importlib.util import find_spec
+          if find_spec("torch"):
+              raise SystemExit(
+                  "torch is installed: a plain install of the mlx-lm extra now brings torch, a "
+                  "large download that nothing here uses. Find the requirement that added it."
+              )
+          print("torch is not installed")
+          '
+      # Keeps every version "Install the environment" chose that still fits.
+      - name: Install the test tools and the other extras
+        run: uv pip install --python .venv -e ".[fit,guard,probe]" pytest hypothesis
+      - name: Print the versions
+        run: uv pip list --python .venv
+      # The GatedDelta parity tests skip on any other mlx, and a skip is green. The condition
+      # names the other entry, so a renamed pair entry still runs this step.
+      - name: The GatedDelta pair is installed
+        if: matrix.name != 'lowest'
+        run: |
+          .venv/bin/python -c '
+          from mlx_train_perf import _compat
+          mlx, mlx_lm = _compat._installed_mlx_version(), _compat._installed_mlx_lm_version()
+          verified = sorted(_compat.GATED_DELTA_VERIFIED_MLX_VERSIONS)
+          if mlx not in verified or mlx_lm != _compat.GATED_DELTA_MLX_LM:
+              raise SystemExit(
+                  f"mlx {mlx} and mlx-lm {mlx_lm} are installed, but GatedDelta training is "
+                  f"verified on mlx {verified} with mlx-lm {_compat.GATED_DELTA_MLX_LM}: "
+                  "this run would not test that pair"
+              )
+          print(f"mlx {mlx} and mlx-lm {mlx_lm} are the verified GatedDelta pair")
+          '
+      - name: transformers is exactly the floor
+        run: |
+          .venv/bin/python -c '
+          import os
+          from importlib.metadata import version
+          floor, installed = os.environ["TRANSFORMERS_FLOOR"], version("transformers")
+          if installed != floor:
+              raise SystemExit(
+                  f"transformers {installed} is installed, not {floor}: this run would not "
+                  "test the lowest release the mlx-lm extra admits"
+              )
+          print(f"transformers {installed} is the lowest release the mlx-lm extra admits")
+          '
+      - name: import mlx_lm
+        env: { HF_HUB_OFFLINE: "1" }
+        run: .venv/bin/python -c "import mlx_lm"
+      - name: Tokenizer gates
+        env: { HF_HUB_OFFLINE: "1" }
+        run: .venv/bin/python -m pytest tests/test_tokenizer_gates.py
+      - name: Test suite with the Metal tests
+        env: { HF_HUB_OFFLINE: "1" }
+        run: .venv/bin/python -m pytest tests/ --run-metal

@@ -10,6 +10,10 @@ so the files loaded are the files that were checked.
 
 This covers `model_file` only. The tokenizer is loaded through transformers, which can ask on
 the terminal whether to run tokenizer code the repo ships, and runs it on a yes.
+
+Before any of that, `load_mlx_lm_model` refuses a transformers older than `MIN_TRANSFORMERS`,
+the first release with the fix for security advisory GHSA-x9r9-c232-4q39. The range of the
+`mlx-lm` extra does not stop a later install from putting an older one back.
 """
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -17,7 +21,54 @@ from typing import Any, cast
 
 from mlx_train_perf.errors import AdapterError, ModelCodeRefusedError
 
+# The transformers floor of the `mlx-lm` extra in pyproject.toml; a test compares the two.
+MIN_TRANSFORMERS = "5.17.0"
+
 _MODEL_FILE_KEY = "model_file"
+
+
+def refuse_old_transformers(installed: object) -> None:
+    """Raises `AdapterError` when `installed` (`transformers.__version__`) is older than
+    `MIN_TRANSFORMERS` or is not a version. A pre-release of the floor itself (5.17.0.dev0,
+    5.17.0rc1) is older: it was built before the release, so it may lack a fix the release
+    has. A development build of a later release passes."""
+    from packaging.version import InvalidVersion, Version  # noqa: PLC0415 -- in the extra
+
+    try:
+        if Version(str(installed)) >= Version(MIN_TRANSFORMERS):
+            return
+        found = f"transformers {installed} is installed"
+    except InvalidVersion:
+        found = f"the installed transformers gives {installed!r} as its version"
+    raise AdapterError(
+        f"{found}, but mlx-train-perf loads models only with transformers {MIN_TRANSFORMERS} or "
+        "newer, the first release with the fix for security advisory GHSA-x9r9-c232-4q39; "
+        "upgrade it: "
+        f'pip install --upgrade "transformers>={MIN_TRANSFORMERS}"'
+    )
+
+
+def import_mlx_lm() -> Any:
+    """Imports and returns `mlx_lm`. Some older transformers releases break that import, so
+    when it fails and the installed transformers is older than `MIN_TRANSFORMERS`, raises
+    `refuse_old_transformers`'s `AdapterError` from the import's own error. Any other failure
+    comes out unchanged."""
+    from importlib.metadata import PackageNotFoundError, version  # noqa: PLC0415
+
+    try:
+        import mlx_lm  # noqa: PLC0415 -- optional dependency, imported on use
+        import mlx_lm.utils  # noqa: PLC0415
+    except Exception as exc:
+        # The version comes from the package metadata, because transformers itself may be
+        # what cannot be imported.
+        try:
+            refuse_old_transformers(version("transformers"))
+        except PackageNotFoundError:
+            pass
+        except AdapterError as refusal:
+            raise refusal from exc
+        raise
+    return mlx_lm
 
 
 def refuse_model_file(config: Mapping[str, object], *, model: str) -> None:
@@ -48,10 +99,12 @@ def _resolve_model_path(mlx_lm_utils: Any) -> Callable[..., Any]:
 
 def load_mlx_lm_model(model_id: str, *, revision: str | None = None) -> tuple[Any, Any]:
     """`mlx_lm.load(model_id, revision=revision)`, refusing a model whose config sets
-    `model_file` before anything is loaded. Returns mlx-lm's `(model, tokenizer)`."""
-    import mlx_lm  # noqa: PLC0415 -- optional dependency, imported on use
-    import mlx_lm.utils  # noqa: PLC0415
+    `model_file`, or a transformers older than `MIN_TRANSFORMERS`, before anything is
+    loaded. Returns mlx-lm's `(model, tokenizer)`."""
+    mlx_lm = import_mlx_lm()
+    import transformers  # noqa: PLC0415 -- after mlx_lm, which turns off its torch notice
 
+    refuse_old_transformers(getattr(transformers, "__version__", None))
     download = _resolve_model_path(mlx_lm.utils)
     model_path = Path(download(model_id, revision=revision))
     refuse_model_file(mlx_lm.utils.load_config(model_path), model=model_id)

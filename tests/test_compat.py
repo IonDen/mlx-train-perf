@@ -11,6 +11,7 @@ from mlx_train_perf._compat import (
     VERIFIED_MLX_VERSIONS,
     _installed_mlx_version,
     check_mlx_verified,
+    gated_delta_install_hint,
 )
 from mlx_train_perf.errors import MlxTrainPerfError, UnverifiedMlxError
 
@@ -198,29 +199,35 @@ def test_mlx_lm_pin_admits_0_31_3_and_0_32_2_up_and_stops_below_0_33(
 @pytest.mark.parametrize(
     ("version", "admitted"),
     [
-        ("4.57.0", False),
-        ("5.0.0", True),
-        ("5.12.1", True),
-        ("5.13.0", False),
-        ("5.13.1", True),
+        # GHSA-fgcw-684q-jj6r, fixed in 5.5.0.
+        ("5.3.0", False),
+        ("5.4.0", False),
+        # GHSA-xrqw-3rrv-vx5w, fixed in 5.10.0, which is yanked.
+        ("5.8.1", False),
+        # GHSA-x9r9-c232-4q39 names no fixed release; the fix first shipped in 5.17.0.
+        ("5.10.1", False),
+        ("5.16.1", False),
+        ("5.17.0", True),
         ("5.27.1", True),
     ],
 )
-def test_transformers_pin_leaves_out_5_13_0_alone(
+def test_transformers_pin_starts_at_5_17_0_and_has_no_cap(
     source: str, version: str, admitted: bool
 ) -> None:
-    """mlx-lm 0.31.3 fails to import on transformers 5.13.0 and imports on the releases
-    around it. Goes red if the exclusion is dropped, if it grows to all of 5.13, if a cap
-    below the newest release comes back, or if the 5.0 floor moves."""
+    """Goes red if the floor drops below 5.17.0, the first release with the fix for
+    GHSA-x9r9-c232-4q39, if it rises past 5.17.0, or if a cap below the newest release comes
+    back. Fixes older than that floor: GHSA-29pf-2h5f-8g72, GHSA-fgcw-684q-jj6r and
+    GHSA-xrqw-3rrv-vx5w. GHSA-p9cj-vqc4-6qf6 and GHSA-fv5v-hfxp-5379 are first fixed in
+    5.25.0, which this range admits and does not require."""
     spec = _specifier(_mlx_lm_pin_sources()[source], "transformers")
     assert spec.contains(version) is admitted
 
 
 @pytest.mark.parametrize("source", ["mlx-lm extra", "dev group"])
-@pytest.mark.parametrize("name", ["mlx-lm", "transformers"])
-def test_the_mlx_lm_and_transformers_pins_apply_everywhere(source: str, name: str) -> None:
+@pytest.mark.parametrize("name", ["mlx-lm", "transformers", "packaging"])
+def test_the_mlx_lm_extra_pins_apply_everywhere(source: str, name: str) -> None:
     """An environment marker drops the requirement where it does not hold, and the range
-    with it. Goes red if either pin gains one, for example `; python_version < "3.14"`."""
+    with it. Goes red if a pin gains one, for example `; python_version < "3.14"`."""
     markers = [
         str(Requirement(r).marker) for r in _mlx_lm_pin_sources()[source]
         if Requirement(r).name == name and Requirement(r).marker is not None
@@ -287,11 +294,51 @@ def test_no_requirement_list_puts_a_ceiling_on_transformers() -> None:
 
 
 def test_mlx_lm_extra_and_dev_group_carry_the_same_pins() -> None:
-    """The dev environment must test what the extra promises. Goes red if the mlx-lm or
-    transformers specifier in one place drifts from the other."""
+    """The dev environment must test what the extra promises. Goes red if the mlx-lm,
+    transformers or packaging specifier in one place drifts from the other, or if packaging,
+    which the loader imports, is no longer declared."""
     sources = _mlx_lm_pin_sources()
-    for name in ("mlx-lm", "transformers"):
+    for name in ("mlx-lm", "transformers", "packaging"):
         assert _specifier(sources["mlx-lm extra"], name) == _specifier(sources["dev group"], name)
+
+
+def _lowest_workflow_lines() -> list[str]:
+    job = Path(__file__).resolve().parents[1] / ".github/workflows/lowest-transformers.yml"
+    return [line.strip() for line in job.read_text(encoding="utf-8").splitlines()]
+
+
+def test_the_lowest_transformers_workflow_installs_the_floor_of_the_extra() -> None:
+    """Goes red if the floor moves in pyproject.toml or in the workflow but not in both: the
+    job would then test a release that is not the lowest one the extra admits."""
+    spec = _specifier(_mlx_lm_pin_sources()["mlx-lm extra"], "transformers")
+    (floor,) = [s.version for s in spec if s.operator == ">="]
+    written = [x for x in _lowest_workflow_lines() if x.startswith("TRANSFORMERS_FLOOR:")]
+    assert written == [f'TRANSFORMERS_FLOOR: "{floor}"']
+
+
+def test_the_lowest_transformers_workflow_installs_the_gated_delta_pair() -> None:
+    """Goes red if the pair's entry is deleted, commented out, or left on an old pair after
+    the verified versions move."""
+    command = gated_delta_install_hint()
+    pair = command.removeprefix("pip install ").replace("mlx-train-perf[", ".[")
+    assert f"install: '{pair}'" in _lowest_workflow_lines()
+
+
+def test_the_lowest_transformers_workflow_installs_the_newest_line_on_the_floor() -> None:
+    """Goes red if the entry for the 0.32 line of mlx-lm is deleted or commented out, or if
+    the install step stops pinning transformers: both leave fewer tests on the floor."""
+    lines = _lowest_workflow_lines()
+    assert """install: '".[mlx-lm]" "mlx-lm>=0.32.2"'""" in lines
+    installs = [x for x in lines if x.startswith("uv pip install") and "matrix.install" in x]
+    assert len(installs) == 1
+    assert installs[0].endswith('"transformers==$TRANSFORMERS_FLOOR"')
+
+
+@pytest.mark.parametrize("source", ["mlx-lm extra", "dev group"])
+def test_the_packaging_pin_admits_20_0(source: str) -> None:
+    """transformers asks for packaging 20.0 or newer. Goes red if our floor rises above
+    that, which would refuse environments that transformers accepts."""
+    assert _specifier(_mlx_lm_pin_sources()[source], "packaging").contains("20.0")
 
 
 def test_errors_are_package_rooted() -> None:
