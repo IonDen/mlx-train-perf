@@ -2,6 +2,14 @@
 
 ## Released
 
+### 0.10.2 - 2026-12-13
+- A security release that raises the minimum transformers to 5.17.0. If you installed the
+  `mlx-lm` extra and your transformers is older, run `pip install -U "mlx-train-perf[mlx-lm]"`.
+  The package's model loader now refuses an older one. 5.17.0 has the fixes for several
+  transformers advisories. Other advisories exist, and two we know of are first fixed in 5.25.0,
+  which this release does not require. The changelog lists them and the GatedDelta command.
+  Still load model folders only from people you trust.
+
 ### 0.10.1 - 2026-12-12
 - A compatibility release. The install commands in our docs are the same. The 0.10.0 install
   line for Qwen 3.5 GatedDelta training still works. In a new environment it installs this

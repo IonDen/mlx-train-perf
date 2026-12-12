@@ -45,7 +45,7 @@ Including the cases where it does not. The figures behind each row are on [the w
 
 ## Use it with mlx-lm
 
-The mlx-lm adapter needs the `mlx-lm` extra. Its range (`>=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33`) admits the checked versions, 0.31.3 and 0.32.2, and any later 0.32.x, which is checked when used: the loader refuses if mlx-lm's path helper is gone, and GatedDelta training compares the mlx-lm code it copies. mlx-lm 0.32.2 needs mlx 0.32.2 or newer, so it runs with mlx 0.32.5. For Qwen 3.5, `make_loss_fn` works on both. GatedDelta training is verified on mlx 0.32.0 with mlx-lm 0.31.3 only, and elsewhere it refuses unless you pass `allow_unverified_mlx=True` (see "GatedDelta training for Qwen 3.5" below).
+The mlx-lm adapter needs the `mlx-lm` extra, which also needs `transformers>=5.17.0`. Its mlx-lm range (`>=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33`) admits the checked versions, 0.31.3 and 0.32.2, and any later 0.32.x, which is checked when used: the loader refuses if mlx-lm's path helper is gone, and GatedDelta training compares the mlx-lm code it copies. mlx-lm 0.32.2 needs mlx 0.32.2 or newer, so it runs with mlx 0.32.5. For Qwen 3.5, `make_loss_fn` works on both. GatedDelta training is verified on mlx 0.32.0 with mlx-lm 0.31.3 only, and elsewhere it refuses unless you pass `allow_unverified_mlx=True` (see "GatedDelta training for Qwen 3.5" below).
 
 There is no flag to add to `mlx_lm.lora`. These parts attach to a loaded model object, so you call mlx-lm's `train()` from a short Python script instead of the command line.
 
