@@ -9,7 +9,9 @@ gate's own. The installed mlx-lm version and the hashes are faked, so each case 
 whatever mlx-lm the venv holds. The tiny qwen3_5 model is built in-process; no checkpoint
 is loaded.
 """
+import sys
 import warnings
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -19,6 +21,7 @@ pytest.importorskip("mlx_lm")
 from qwen35_tiny import tiny_qwen35
 
 from mlx_train_perf.errors import (
+    MissingDependencyError,
     RecurrentInputError,
     UnsupportedRecurrentError,
     UnverifiedMlxError,
@@ -34,6 +37,9 @@ from mlx_train_perf.recurrent.wrapper import (
 )
 
 _CHANGED_KEY = "GatedDeltaNet.__call__"
+
+# The one command that installs the verified versions, as the docs give it.
+_INSTALL_COMMAND = 'pip install "mlx-train-perf[mlx-lm]" "mlx==0.32.0" "mlx-lm==0.31.3"'
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +86,7 @@ def test_changed_mirrored_source_is_refused_and_the_message_names_the_way_out(
         enable_gated_delta_training(tiny_qwen35())
     msg = str(ei.value)
     assert "mlx-lm 0.32.2" in msg
-    assert "differs from the code this release was verified against" in msg
+    assert "differs from the code mlx-train-perf was verified against" in msg
     assert _CHANGED_KEY in msg
     assert "allow_unverified_mlx=True" in msg
 
@@ -132,15 +138,58 @@ def test_a_valid_model_meets_the_source_gate_before_its_layers_are_read(
         enable_gated_delta_training(model)
 
 
-def test_the_source_refusal_names_the_installable_pair(
+def test_the_source_refusal_ends_with_the_install_command(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Catches: a refusal that names mlx-lm 0.31.3 alone; it needs mlx 0.32.0 beside it.
+    # Catches: a refusal that names mlx-lm 0.31.3 alone (it needs mlx 0.32.0 beside it), or
+    # text after the command that a copied line would carry.
     _fake_mlx_lm(monkeypatch, "0.32.2")
     _fake_hashes(monkeypatch, changed=True)
     with pytest.raises(UnverifiedMlxError) as ei:
         check_mirrored_sources_verified(allow_unverified=False)
-    assert "mlx==0.32.0 with mlx-lm==0.31.3" in str(ei.value)
+    assert str(ei.value).endswith(f": {_INSTALL_COMMAND}")
+
+
+def test_a_missing_mlx_lm_error_ends_with_the_install_command(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Catches: the error telling the user to install the `[mlx-lm]` extra alone, which
+    # brings an mlx-lm this same path then refuses.
+    model = tiny_qwen35()
+    monkeypatch.setitem(sys.modules, "mlx_lm", None)  # `import mlx_lm` raises ImportError
+    with pytest.raises(MissingDependencyError) as ei:
+        enable_gated_delta_training(model)
+    assert str(ei.value).endswith(f": {_INSTALL_COMMAND}")
+
+
+@pytest.mark.parametrize(
+    ("raised", "cause"),
+    [
+        ("ImportError(\"cannot import name 'X' from 'transformers'\")",
+         "ImportError: cannot import name 'X' from 'transformers'"),
+        # What mlx-lm 0.31.3 raises on transformers 5.13.0.
+        ("AttributeError(\"'str' object has no attribute '__module__'\")",
+         "AttributeError: 'str' object has no attribute '__module__'"),
+    ],
+    ids=["import-error", "attribute-error"],
+)
+def test_an_installed_mlx_lm_that_fails_to_import_gives_the_cause_and_the_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, raised: str, cause: str,
+) -> None:
+    # Catches: an AttributeError from the import escaping without the install command, or
+    # a message that hides why an installed mlx-lm did not import. The broken mlx-lm is a
+    # real package on sys.path, so the import system raises the error itself.
+    (tmp_path / "mlx_lm").mkdir()
+    (tmp_path / "mlx_lm" / "__init__.py").write_text(f"raise {raised}\n", encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    for name in [m for m in sys.modules if m.split(".")[0] == "mlx_lm"]:
+        monkeypatch.delitem(sys.modules, name)
+    with pytest.raises(MissingDependencyError) as ei:
+        check_mirrored_sources_verified(allow_unverified=False)
+    msg = str(ei.value)
+    assert cause in msg
+    assert msg.endswith(f": {_INSTALL_COMMAND}")
+    assert cause.startswith(f"{type(ei.value.__cause__).__name__}:")
 
 
 def test_a_surface_that_no_longer_resolves_is_named_alone(
@@ -215,8 +264,8 @@ def test_a_mirrored_module_that_no_longer_imports_is_refused(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Catches: a mirrored mlx-lm module that was removed or renamed surfacing as the
-    # "install the mlx-lm extra" error (mlx-lm is installed; its code changed) instead
-    # of the typed refusal with the opt-in in its message.
+    # "could not import mlx-lm" error (mlx-lm is installed; its code changed) instead of
+    # the typed refusal with the opt-in in its message.
     _fake_mlx_lm(monkeypatch, "0.32.2")
     missing = ("gone_module", "mlx_lm.models.no_such_module", "Model.__call__")
     monkeypatch.setattr(reference, "_MIRRORED", (*reference._MIRRORED, missing))
@@ -237,9 +286,10 @@ def test_opt_in_with_changed_sources_warns_once_naming_each_surface_and_the_vers
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Catches: the opt-in skipping the source comparison (no warning, the changed code
-    # is accepted silently), a warning that leaves out a changed surface or the
-    # installed mlx-lm, a warning per surface instead of one, a raise instead of a
-    # warning, or a stacklevel that blames this package's own frame and not the caller.
+    # is accepted silently), a warning that leaves out a changed surface, the
+    # installed mlx-lm or the verified one, a warning per surface instead of one, a raise
+    # instead of a warning, or a stacklevel that blames this package's own frame and not
+    # the caller.
     _fake_mlx_lm(monkeypatch, "0.32.2")
     hashes = {**PINNED_SOURCE_HASHES, _CHANGED_KEY: "0" * 64, "gated_delta_kernel": "1" * 64}
     monkeypatch.setattr(reference, "mirrored_source_hashes", lambda: dict(hashes))
@@ -251,6 +301,7 @@ def test_opt_in_with_changed_sources_warns_once_naming_each_surface_and_the_vers
     assert len(found) == 1
     msg = str(found[0].message)
     assert "mlx-lm 0.32.2" in msg
+    assert "mlx-lm 0.31.3" in msg
     assert _CHANGED_KEY in msg
     assert "gated_delta_kernel" in msg
     assert found[0].filename == __file__

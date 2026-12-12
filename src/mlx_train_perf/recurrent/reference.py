@@ -1,8 +1,10 @@
 """Sequential GatedDelta oracle access + source pins for the mirrored surfaces.
 
-mlx-lm is an optional extra: every import is lazy. The source pins turn an
-in-range mlx-lm patch that mutates the oracle or any mirrored surface into a
-red test instead of a silently shifted parity target.
+mlx-lm is an optional extra: every import is lazy. The source pins record the mlx-lm
+0.31.3 code the training path mirrors. `check_mirrored_sources_verified` compares the
+installed mlx-lm with them when GatedDelta training is enabled, so an mlx-lm whose mirrored
+code differs is refused (or warned about, with the opt-in) instead of silently shifting the
+parity target.
 """
 
 import hashlib
@@ -14,8 +16,6 @@ from typing import Any, cast
 from mlx_train_perf import _compat
 from mlx_train_perf.errors import MissingDependencyError, UnverifiedMlxError
 
-# The mlx-lm release whose sources `PINNED_SOURCE_HASHES` records.
-_PINNED_MLX_LM = "0.31.3"
 _MIRRORED: tuple[tuple[str, str, str], ...] = (
     ("gated_delta_ops", "mlx_lm.models.gated_delta", "gated_delta_ops"),
     ("gated_delta_update", "mlx_lm.models.gated_delta", "gated_delta_update"),
@@ -60,10 +60,12 @@ def _require_mlx_lm(module: str) -> Any:
 
     try:
         return importlib.import_module(module)
-    except ImportError as exc:  # pragma: no cover - environment-dependent
+    except (ImportError, AttributeError) as exc:
+        # AttributeError: what mlx-lm 0.31.3 raises on import with transformers 5.13.0.
         raise MissingDependencyError(
-            "the qwen3_5 recurrent path requires the 'mlx-lm' extra: "
-            "pip install 'mlx-train-perf[mlx-lm]'"
+            "Qwen 3.5 GatedDelta training needs mlx-lm, and importing it failed "
+            f"({type(exc).__name__}: {exc}). Install the verified versions: "
+            f"{_compat.gated_delta_install_hint()}"
         ) from exc
 
 
@@ -123,7 +125,7 @@ def check_mirrored_sources_verified(*, allow_unverified: bool, stacklevel: int =
     `allow_unverified` it emits one `UserWarning` naming the installed mlx-lm and those
     surfaces instead, and returns. `stacklevel` is passed to `warnings.warn` as is (the
     default 2 names this function's caller)."""
-    _require_mlx_lm("mlx_lm")  # mlx-lm itself missing is a missing extra, not changed code
+    _require_mlx_lm("mlx_lm")  # mlx-lm itself missing is not changed code
     try:
         current: dict[str, str] = mirrored_source_hashes()
     except _UNRESOLVED:
@@ -135,8 +137,8 @@ def check_mirrored_sources_verified(*, allow_unverified: bool, stacklevel: int =
     if not changed:
         return
     difference = (
-        "the mlx-lm code this training path mirrors differs from the code this release "
-        f"was verified against (mlx-lm {_PINNED_MLX_LM}), in {', '.join(changed)}"
+        "the mlx-lm code this training path mirrors differs from the code mlx-train-perf "
+        f"was verified against (mlx-lm {_compat.GATED_DELTA_MLX_LM}), in {', '.join(changed)}"
     )
     installed = _compat._installed_mlx_lm_version()
     if allow_unverified:
@@ -149,7 +151,7 @@ def check_mirrored_sources_verified(*, allow_unverified: bool, stacklevel: int =
         return
     raise UnverifiedMlxError(
         f"mlx-lm {installed} is not verified for Qwen 3.5 GatedDelta training: "
-        f"{difference}. Install {_compat.gated_delta_install_hint()}, or pass "
-        "allow_unverified_mlx=True to enable_gated_delta_training to proceed at your "
-        "own risk."
+        f"{difference}. Pass allow_unverified_mlx=True to enable_gated_delta_training to "
+        "proceed at your own risk, or install the verified versions: "
+        f"{_compat.gated_delta_install_hint()}"
     )

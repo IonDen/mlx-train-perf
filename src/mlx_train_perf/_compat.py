@@ -13,7 +13,7 @@ VERIFIED_MLX_VERSIONS: frozenset[str] = frozenset({"0.31.2", "0.32.0", "0.32.5"}
 # after the GatedDelta layer-parity tests pass on it.
 GATED_DELTA_VERIFIED_MLX_VERSIONS: frozenset[str] = frozenset({"0.32.0"})
 
-# The mlx-lm release GatedDelta training mirrors, installable beside mlx 0.32.0.
+# The mlx-lm release GatedDelta training mirrors, installable beside the verified mlx.
 GATED_DELTA_MLX_LM = "0.31.3"
 
 _DEFAULT_KERNEL_HINT = (
@@ -42,18 +42,24 @@ def check_mlx_verified(*, allow_unverified: bool, hint: str = _DEFAULT_KERNEL_HI
 
 
 def gated_delta_install_hint() -> str:
-    """The versions to install for Qwen 3.5 GatedDelta training, as one pair."""
-    mlx = " or ".join(f"mlx=={v}" for v in sorted(GATED_DELTA_VERIFIED_MLX_VERSIONS))
-    return f"{mlx} with mlx-lm=={GATED_DELTA_MLX_LM}"
+    """The shell command that installs the versions Qwen 3.5 GatedDelta training is
+    verified on: the newest verified mlx and the mlx-lm it mirrors, through the `mlx-lm`
+    extra, which keeps out the transformers release that mlx-lm fails to import on."""
+    mlx = max(
+        GATED_DELTA_VERIFIED_MLX_VERSIONS, key=lambda v: [int(part) for part in v.split(".")]
+    )
+    return (
+        f'pip install "mlx-train-perf[mlx-lm]" "mlx=={mlx}" "mlx-lm=={GATED_DELTA_MLX_LM}"'
+    )
 
 
 def check_gated_delta_mlx_verified(*, allow_unverified: bool, stacklevel: int = 2) -> None:
-    """Qwen 3.5 GatedDelta training gate: verified on mlx 0.32.0 with mlx-lm 0.31.3 only.
+    """Qwen 3.5 GatedDelta training gate on the installed mlx version.
 
-    Raises `UnverifiedMlxError` on any other installed mlx unless `allow_unverified`;
-    with it, emits one `UserWarning` naming the installed mlx and the verified set, and
-    returns. `stacklevel` is passed to `warnings.warn` as is (the default 2 names this
-    function's caller)."""
+    Raises `UnverifiedMlxError` on an installed mlx outside
+    `GATED_DELTA_VERIFIED_MLX_VERSIONS` unless `allow_unverified`; with it, emits one
+    `UserWarning` naming the installed mlx and the verified set, and returns. `stacklevel`
+    is passed to `warnings.warn` as is (the default 2 names this function's caller)."""
     ver = _installed_mlx_version()
     if ver in GATED_DELTA_VERIFIED_MLX_VERSIONS:
         return
@@ -68,9 +74,9 @@ def check_gated_delta_mlx_verified(*, allow_unverified: bool, stacklevel: int = 
         return
     raise UnverifiedMlxError(
         f"mlx {ver} is not verified for Qwen 3.5 GatedDelta training (verified: "
-        f"{verified}). Install {gated_delta_install_hint()}, or pass "
-        "allow_unverified_mlx=True to enable_gated_delta_training to proceed at your own "
-        "risk."
+        f"{verified}). Pass allow_unverified_mlx=True to enable_gated_delta_training to "
+        "proceed at your own risk, or install the verified versions: "
+        f"{gated_delta_install_hint()}"
     )
 
 
