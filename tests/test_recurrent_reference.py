@@ -37,7 +37,7 @@ def _assert_pins_match_or_the_gate_refuses(monkeypatch: pytest.MonkeyPatch) -> N
         assert mirrored_source_hashes() == PINNED_SOURCE_HASHES
         return
     monkeypatch.setattr("mlx_train_perf._compat._installed_mlx_version", lambda: "0.32.0")
-    with pytest.raises(UnverifiedMlxError, match="differs from the code this release"):
+    with pytest.raises(UnverifiedMlxError, match="differs from the code mlx-train-perf"):
         enable_gated_delta_training(tiny_qwen35())
 
 

@@ -33,7 +33,11 @@ from mlx_train_perf.recurrent.wrapper import (
     enable_gated_delta_training,
 )
 
-_SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_SCRIPTS_DIR = _REPO_ROOT / "scripts"
+
+# The one command that installs the verified versions, as the docs give it.
+_INSTALL_COMMAND = 'pip install "mlx-train-perf[mlx-lm]" "mlx==0.32.0" "mlx-lm==0.31.3"'
 
 
 @pytest.fixture(autouse=True)
@@ -173,13 +177,68 @@ def test_verified_mlx_with_the_opt_in_does_not_warn(monkeypatch: pytest.MonkeyPa
     assert [w for w in record if issubclass(w.category, UserWarning)] == []
 
 
-def test_the_mlx_refusal_names_the_installable_pair(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Catches: a refusal that tells the user to install mlx 0.32.0 alone, which a fresh
-    # `[mlx-lm]` install cannot satisfy (mlx-lm 0.32.x needs mlx >= 0.32.2).
+def test_the_mlx_refusal_ends_with_the_install_command(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Catches: a refusal that names mlx 0.32.0 alone (a fresh `[mlx-lm]` install brings
+    # mlx-lm 0.32.x, which needs a newer mlx), or text after the command that a copied
+    # line would carry.
     _fake_mlx(monkeypatch, "0.32.5")
     with pytest.raises(UnverifiedMlxError) as ei:
         enable_gated_delta_training(tiny_qwen35())
-    assert "mlx==0.32.0 with mlx-lm==0.31.3" in str(ei.value)
+    assert str(ei.value).endswith(f": {_INSTALL_COMMAND}")
+
+
+def _pair_commands(text: str) -> list[str]:
+    """Every line of `text` that installs an exact mlx-lm, without its indentation."""
+    return [ln.strip() for ln in text.splitlines() if "pip install" in ln and "mlx-lm==" in ln]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'pip install "mlx-lm==0.32.2"',
+        '    pip install "mlx-lm==0.32.2"',
+        'uv pip install "mlx-lm==0.32.2"',
+        '$ python -m pip install "mlx-lm==0.32.2"',
+    ],
+)
+def test_a_second_install_command_on_the_page_is_seen(line: str) -> None:
+    # Catches: a docs check that reads only lines starting with `pip install`, so a wrong
+    # command that is indented or starts with `uv pip install` stays on the page unseen.
+    page = f"Install the pair:\n\n{_INSTALL_COMMAND}\n\nor\n\n{line}\n"
+    assert _pair_commands(page) == [_INSTALL_COMMAND, line.strip()]
+
+
+def test_the_docs_give_the_command_the_code_prints() -> None:
+    # Catches: the command changed on the page or in the code but not in both, a second
+    # and different command on the page, or no command there at all.
+    page = (_REPO_ROOT / "docs" / "gated-delta.md").read_text(encoding="utf-8")
+    assert _pair_commands(page) == [_INSTALL_COMMAND]
+    assert _compat.gated_delta_install_hint() == _INSTALL_COMMAND
+
+
+def test_the_scheduled_job_installs_the_pair_the_command_names() -> None:
+    # Catches: the pair's entry deleted, commented out, or left on an old pair after the
+    # verified versions move. Without it no scheduled run tests the published command.
+    job = _REPO_ROOT / ".github" / "workflows" / "newest-transformers.yml"
+    pair = _INSTALL_COMMAND.removeprefix("pip install ").replace("mlx-train-perf[", ".[")
+    lines = [line.strip() for line in job.read_text(encoding="utf-8").splitlines()]
+    assert f"install: '{pair}'" in lines
+
+
+def test_the_install_command_pins_one_mlx_when_several_are_verified(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Catches: every verified mlx written into the command (pip cannot install two), or
+    # the newest one picked by string order, where "0.32.9" sorts after "0.32.10".
+    monkeypatch.setattr(
+        _compat, "GATED_DELTA_VERIFIED_MLX_VERSIONS",
+        frozenset({"0.32.0", "0.32.9", "0.32.10"}),
+    )
+    assert _compat.gated_delta_install_hint() == _INSTALL_COMMAND.replace(
+        '"mlx==0.32.0"', '"mlx==0.32.10"'
+    )
 
 
 def test_the_gate_reads_the_version_on_each_call(monkeypatch: pytest.MonkeyPatch) -> None:
