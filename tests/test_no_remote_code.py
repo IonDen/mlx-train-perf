@@ -8,10 +8,10 @@ model id here comes from params or the command line, so any of these would run c
 whatever repo a user names. The scan is an AST walk, so a comment or docstring that
 mentions the names does not trip it.
 
-What it does not check: the pinned mlx-lm 0.31.3 executes a repo's `model_file` from
-plain `load` with no opt-in at all, and an absent flag leaves nothing in the source to
-scan. That case is covered by the package's loaders refusing such configs, with its own
-tests; a green run here says nothing about it.
+What it does not check: mlx-lm 0.31.3, which the `mlx-lm` extra admits, executes a repo's
+`model_file` from plain `load` with no opt-in at all, and an absent flag leaves nothing in
+the source to scan. That case is covered by the package's loaders refusing such configs,
+with its own tests; a green run here says nothing about it.
 """
 
 import ast

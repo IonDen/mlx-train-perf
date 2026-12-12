@@ -1,4 +1,4 @@
-"""Loading an mlx-lm model without running code the model repo ships.
+"""Loading an mlx-lm model without running the model code its repo may ship.
 
 mlx-lm `load` builds a model from the Python file a model's `config.json` names under
 `"model_file"`: 0.31.x imports and executes it with no way to turn this off, and later
@@ -7,6 +7,9 @@ releases execute it only behind an opt-in that this package never passes.
 resolution `mlx_lm.load` does), reads its config, refuses a config that sets `model_file`
 whatever the installed mlx-lm would do with it, and then loads from that same directory,
 so the files loaded are the files that were checked.
+
+This covers `model_file` only. The tokenizer is loaded through transformers, which can ask on
+the terminal whether to run tokenizer code the repo ships, and runs it on a yes.
 """
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -23,9 +26,8 @@ def refuse_model_file(config: Mapping[str, object], *, model: str) -> None:
     if _MODEL_FILE_KEY in config:
         raise ModelCodeRefusedError(
             f"{model}: config.json sets {_MODEL_FILE_KEY} "
-            f"({config[_MODEL_FILE_KEY]!r}), which makes mlx-lm execute that Python file "
-            "to build the model; mlx-train-perf never runs code a model repo ships, so it "
-            "refuses this model"
+            f"({config[_MODEL_FILE_KEY]!r}), a Python file in the model repo that builds the "
+            "model. mlx-train-perf does not run that file, so it refuses this model"
         )
 
 

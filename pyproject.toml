@@ -41,11 +41,11 @@ Issues = "https://github.com/IonDen/mlx-train-perf/issues"
 [project.optional-dependencies]
 # Least-squares fit over named features (memfit.fit.fit_linear): needed for planner recalibration.
 fit = ["numpy"]
-# transformers>=5.13 breaks `import mlx_lm` outright: mlx_lm/tokenizer_utils.py:505 calls
-# AutoTokenizer.register("NewlineTokenizer", ...) with a string class name, and
-# transformers 5.13's auto_factory.py:680 requires an actual class object there
-# (AttributeError: 'str' object has no attribute '__module__'). Verified clean on
-# 5.0.0/5.4.0/5.8.0/5.11.0/5.12.0; verified broken on 5.13.0 (checked against mlx-lm 0.31.3).
+# transformers: 5.13.0 alone is left out. With mlx-lm 0.31.3 on mlx 0.32.0, `import mlx_lm`
+# was run on all 50 stable releases from 5.0.0 to 5.27.1 that are not yanked (2026-12-12). Only
+# 5.13.0 fails, with an AttributeError ('str' object has no attribute '__module__'): mlx-lm
+# 0.31.3 registers its tokenizer with a string. mlx-lm 0.32.2 on mlx 0.32.5 imports on 5.13.0
+# too. There is no cap on purpose, because a cap holds every install back.
 # mlx-lm: 0.31.3 and 0.32.2 were verified; 0.32.0 and 0.32.1 were not, so they are left
 # out. The range also admits any later 0.32.x, which nobody has verified: such a release
 # is checked when it is used, by the GatedDelta source gate and by the loader's
@@ -55,7 +55,7 @@ fit = ["numpy"]
 # the recurrent path mirrors; enable_gated_delta_training compares those sources with
 # its pins at enable time and refuses on a mismatch, or warns when the caller passes
 # allow_unverified_mlx=True.
-mlx-lm = ["mlx-lm>=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33", "transformers>=5.0,<5.13"]
+mlx-lm = ["mlx-lm>=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33", "transformers>=5.0,!=5.13.0"]
 probe = ["pyobjc-framework-Metal"]
 # Optional external supervision for bench workers (`run_conditions(..., guard=...)`).
 # Pinned exactly: mlx-guard is pre-1.0, where a minor release may change a consumer-visible
@@ -119,12 +119,11 @@ exclude = ["/tests/test_evidence_records.py"]
 [dependency-groups]
 dev = [
     "pytest>=8", "pytest-cov", "hypothesis", "ruff", "mypy", "basedpyright",
-    # transformers>=5.13 breaks `import mlx_lm` (see the mlx-lm extra above for the
-    # verified-broken/verified-clean version detail); the mlx-lm and transformers pins
-    # here match the extra exactly, so the dev environment tests what the extra promises.
-    # As there, a later 0.32.x is admitted unverified and is checked at use by the
-    # GatedDelta source gate and the loader's fail-closed path.
-    "mlx-lm>=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33", "transformers>=5.0,<5.13",
+    # Both match the mlx-lm extra above exactly, so the dev environment tests what the extra
+    # promises; the reasons for the exclusions and the mlx-lm cap are there. As there, a
+    # later 0.32.x is admitted unverified and is checked at use by the GatedDelta source
+    # gate and the loader's fail-closed path.
+    "mlx-lm>=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33", "transformers>=5.0,!=5.13.0",
     "pyobjc-framework-Metal",
     # The real-supervisor test lane (`--run-guard`); same exact pin as the `guard` extra.
     "mlx-guard==0.3.0",
