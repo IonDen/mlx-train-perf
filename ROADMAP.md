@@ -2,6 +2,18 @@
 
 ## Released
 
+### 0.10.1 - 2026-12-12
+- A compatibility release. The install commands in our docs are the same. The 0.10.0 install
+  line for Qwen 3.5 GatedDelta training still works. In a new environment it installs this
+  release, with transformers 5.27.1 and huggingface-hub 2.x at the time of this release; an
+  existing environment keeps its versions until you upgrade them. GatedDelta training stays
+  verified on mlx 0.32.0 with mlx-lm 0.31.3 only. The `mlx-lm` extra no longer caps
+  transformers below 5.13; it leaves out only 5.13.0, the only one of 50 stable, non-yanked
+  releases where mlx-lm 0.31.3 fails to import. A fresh install gets transformers 5.27.1 at
+  the time of this release, and with it huggingface-hub 2.x (a major version up; it uses
+  `httpx2` in place of `httpx`) and `kernels`. A daily CI job now tests the newest
+  transformers. The loss, attention, packing and planner code are unchanged.
+
 ### 0.10.0 - 2026-12-11
 - A compatibility release. mlx 0.32.0 and 0.32.5 are verified for the fused loss, flash
   attention and packing (0.32.1 to 0.32.4 are not admitted). The planner runs on both, and its

@@ -6,6 +6,50 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-12
+
+A compatibility release. The `mlx-lm` extra no longer caps transformers below 5.13; it leaves
+out only 5.13.0. The install commands in our docs are the same.
+
+### Upgrade notes
+- If you train Qwen 3.5 with `enable_gated_delta_training`, the install line published with
+  0.10.0 still works:
+  `pip install "mlx-train-perf[mlx-lm]" "mlx==0.32.0" "mlx-lm==0.31.3"`
+  In a new environment it installs this release, with transformers 5.27.1 and huggingface-hub
+  2.x at the time of this release. An existing environment keeps its versions until you
+  upgrade them. GatedDelta training stays verified on mlx 0.32.0 with mlx-lm 0.31.3 only.
+- A fresh install of the `mlx-lm` extra gets transformers 5.27.1 at the time of this release.
+  huggingface-hub goes from 1.x to 2.x, a major version, so check code that calls it directly.
+  It uses `httpx2` in place of `httpx`, so install `httpx` yourself if your code imports it, and
+  by default it trusts the certificates your Mac trusts, not a bundled list. `kernels`, a
+  package that can download and load compiled code from the Hub, is installed too. A test
+  checks that importing mlx-lm and loading a tokenizer does not import `kernels`.
+
+### Changed
+- The extra's transformers requirement is now `>=5.0,!=5.13.0`; it was `>=5.0,<5.13`. The cap
+  existed because mlx-lm 0.31.3 fails at `import mlx_lm` on transformers 5.13.0. With mlx-lm
+  0.31.3 on mlx 0.32.0 we ran `import mlx_lm` on all 50 stable transformers releases from
+  5.0.0 to 5.27.1 that are on PyPI and not yanked; only 5.13.0 fails. With mlx-lm 0.32.2 on
+  mlx 0.32.5, all 37 releases that mlx-lm supports (5.7.0 and later) import. The mlx-lm range
+  did not change.
+- When GatedDelta training refuses, or cannot import mlx-lm, its error message now ends with
+  the full install command. The error for a model repo with its own `model_file` now says only
+  that mlx-train-perf does not run that file.
+
+### Added
+- A daily CI job that tests the newest transformers with the newest supported mlx-lm, and with
+  the GatedDelta pair (mlx 0.32.0, mlx-lm 0.31.3).
+
+### Tested
+- On transformers 5.27.1 with the GatedDelta pair (mlx 0.32.0, mlx-lm 0.31.3, huggingface-hub
+  2.7.0) we ran the test suite with the Metal tests and one short real-model training run
+  (Qwen3.5-0.8B-4bit), without `allow_unverified_mlx=True`. The run checks that training works
+  and measures nothing.
+
+### Not changed
+- The loss, flash attention, packing and planner code did not change. No benchmark was run
+  again, and no published figure changed.
+
 ## [0.10.0] - 2026-12-11
 
 A compatibility release. It adds mlx 0.32.5 and mlx-lm 0.32.2 to the versions this package
@@ -797,6 +841,7 @@ Silicon, with an mlx-lm adapter, a RAM-fit planner, and a benchmark harness.
   `ROADMAP.md`).
 - Architectures: Llama and Qwen3 only. Training: LoRA / QLoRA. Apple Silicon only.
 
+[0.10.1]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.1
 [0.10.0]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.0
 [0.9.1]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.9.1
 [0.9.0]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.9.0
