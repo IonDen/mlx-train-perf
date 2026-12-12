@@ -18,15 +18,15 @@ wheels = [
 
 [[package]]
 name = "anyio"
-version = "4.14.1"
+version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "idna" },
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3b/72/5562aabb8dd7181e8e860622a38bea08d17842b99ecd4c91f84ac95251b0/anyio-4.14.1.tar.gz", hash = "sha256:8d648a3544c1a700e3ff78615cd679e4c5c3f149904287e73687b2596963629e", size = 254831, upload-time = "2026-06-24T20:56:06.017Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b0/7b/90df4a0a816d98d6ea26f559d87836d494a2cf1fcf063be67df50a7bcc30/anyio-4.14.1-py3-none-any.whl", hash = "sha256:4e5533c5b8ff0a24f5d7a176cbe6877129cd183893f66b537f8f227d10527d72", size = 124875, upload-time = "2026-06-24T20:56:04.413Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
 ]
 
 [[package]]
@@ -194,11 +194,11 @@ toml = [
 
 [[package]]
 name = "filelock"
-version = "3.29.5"
+version = "4.5.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e3/ee/29c668c50888588c432a702f7c2e8ee8a0c9e5286028d91f170308d6b2e9/filelock-3.29.5.tar.gz", hash = "sha256:6e6034c57a00a020e767f2614a5539863f056de7e7991d6d1473aef7ff73f156", size = 68927, upload-time = "2026-07-03T03:50:31.818Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/62/2b/b397e0df0d9245c76d36a1cf494542bf4740cdfef8ffa9740cf7021e296d/filelock-4.5.1.tar.gz", hash = "sha256:12898bdcbcf55f9e8aaca891edb9d8005cec14e6526e5f8e76d35046e168d405", size = 766204, upload-time = "2026-12-11T17:50:56.656Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/e3/f1fae3647d170919c2cf2a898e77e7d1a4e5c7cae0aed7bb4bd3f5ebff6f/filelock-3.29.5-py3-none-any.whl", hash = "sha256:8af830889ba3a0ffcefbd6c7d2af8a54012058103771f2e10848222f476a1693", size = 45073, upload-time = "2026-07-03T03:50:30.445Z" },
+    { url = "https://files.pythonhosted.org/packages/44/5d/bbfbb4081910aea682908901ccceb34158e6bc97f575c75e9841b4037946/filelock-4.5.1-py3-none-any.whl", hash = "sha256:45cc800b5371a30a688357e39462584ea36dfacc1409aa6e9fc384de395922aa", size = 249241, upload-time = "2026-12-11T17:50:54.995Z" },
 ]
 
 [[package]]
@@ -746,6 +746,7 @@ guard = [
 ]
 mlx-lm = [
     { name = "mlx-lm" },
+    { name = "packaging" },
     { name = "transformers" },
 ]
 probe = [
@@ -759,6 +760,7 @@ dev = [
     { name = "mlx-guard" },
     { name = "mlx-lm" },
     { name = "mypy" },
+    { name = "packaging" },
     { name = "pyobjc-framework-metal" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -772,8 +774,9 @@ requires-dist = [
     { name = "mlx-guard", marker = "extra == 'guard'", specifier = "==0.3.0" },
     { name = "mlx-lm", marker = "extra == 'mlx-lm'", specifier = ">=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33" },
     { name = "numpy", marker = "extra == 'fit'" },
+    { name = "packaging", marker = "extra == 'mlx-lm'", specifier = ">=20.0" },
     { name = "pyobjc-framework-metal", marker = "extra == 'probe'" },
-    { name = "transformers", marker = "extra == 'mlx-lm'", specifier = ">=5.0,!=5.13.0" },
+    { name = "transformers", marker = "extra == 'mlx-lm'", specifier = ">=5.17.0" },
 ]
 provides-extras = ["fit", "guard", "mlx-lm", "probe"]
 
@@ -784,11 +787,12 @@ dev = [
     { name = "mlx-guard", specifier = "==0.3.0" },
     { name = "mlx-lm", specifier = ">=0.31.3,!=0.32.0.*,!=0.32.1.*,<0.33" },
     { name = "mypy" },
+    { name = "packaging", specifier = ">=20.0" },
     { name = "pyobjc-framework-metal" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-cov" },
     { name = "ruff" },
-    { name = "transformers", specifier = ">=5.0,!=5.13.0" },
+    { name = "transformers", specifier = ">=5.17.0" },
 ]
 
 [[package]]
