@@ -3,6 +3,7 @@ from collections.abc import Callable
 import mlx.core as mx
 import pytest
 
+from mlx_train_perf.core.chunked import QuantSpec
 from mlx_train_perf.core.kernel import launch
 from mlx_train_perf.core.kernel.launch import (
     calibrated_rate,
@@ -34,12 +35,127 @@ def test_check_budget_refuses_spike_default_rate() -> None:
         check_budget(n=8192, d=4096, v=151936, tile=8192, rate_macs_per_s=14e9)
 
 
+@pytest.mark.parametrize(
+    ("n", "d", "rate"),
+    [
+        # 2.93 s when all 8192 tile columns count; the rate comes from a test run with a
+        # slowed clock, not from a real GPU
+        pytest.param(144, 64, 25.79e6, id="slowed-clock"),
+        # 1.09 s when all 8192 tile columns count
+        pytest.param(32768, 4096, 1010e9, id="large-batch"),
+    ],
+)
+def test_check_budget_passes_a_small_vocabulary(n: int, d: int, rate: float) -> None:
+    check_budget(n=n, d=d, v=256, tile=8192, rate_macs_per_s=rate)
+
+
+@pytest.mark.parametrize(("v", "limit_rate"), [
+    (8, 1073741824.0),       # counts as 1024 columns: 1024 * 1024 * 1024 = 2**30 MACs
+    (256, 1073741824.0),     # the same
+    (1024, 1073741824.0),
+    (4096, 4294967296.0),    # above the minimum: its own 4096 columns, 2**32 MACs
+])
+def test_check_budget_counts_at_least_1024_columns(v: int, limit_rate: float) -> None:
+    # exactly 1 s passes, one MAC/s slower is refused
+    check_budget(n=1024, d=1024, v=v, tile=8192, rate_macs_per_s=limit_rate)
+    with pytest.raises(LaunchBudgetError):
+        check_budget(n=1024, d=1024, v=v, tile=8192, rate_macs_per_s=limit_rate - 1)
+
+
+@pytest.mark.parametrize("v", [8192, 12288])
+def test_check_budget_counts_one_full_tile_when_the_vocabulary_fills_it(v: int) -> None:
+    # 1024 * 8192 * 1024 = 2**33 MACs per dispatch: exactly 1 s at 2**33 MAC/s, the limit.
+    # 12288 ends on a half tile; the widest dispatch counts, not the last one.
+    check_budget(n=1024, d=1024, v=v, tile=8192, rate_macs_per_s=8589934592.0)
+    with pytest.raises(LaunchBudgetError):
+        check_budget(n=1024, d=1024, v=v, tile=8192, rate_macs_per_s=8589934591.0)
+
+
+def test_check_budget_refuses_more_than_60_seconds_in_total() -> None:
+    # every full tile takes exactly 1 s here, so only the number of tiles decides
+    check_budget(n=1024, d=1024, v=8192 * 60, tile=8192, rate_macs_per_s=8589934592.0)
+    with pytest.raises(LaunchBudgetError):
+        check_budget(n=1024, d=1024, v=8192 * 61, tile=8192, rate_macs_per_s=8589934592.0)
+
+
+class _KernelBuiltError(Exception):
+    """The launcher got past its budget check."""
+
+
+def _stop_at_kernel_build(monkeypatch: pytest.MonkeyPatch, builder: str) -> None:
+    def stop(_row_tiles: int) -> None:
+        raise _KernelBuiltError
+
+    monkeypatch.setattr(launch, builder, stop)
+
+
+@pytest.mark.parametrize(("launcher", "builder"), [
+    (launch.backward_dhidden, "_backward_dhidden_kernel"),
+    (launch.backward_dhidden_mma, "_backward_dhidden_mma_kernel"),
+    (launch.backward_dw, "_backward_dw_kernel"),
+])
+def test_backward_launchers_count_a_full_tile_for_a_small_vocabulary(
+    monkeypatch: pytest.MonkeyPatch, launcher: Callable[..., mx.array], builder: str,
+) -> None:
+    # 32768 * 8192 * 4096 MACs at half of 1,010 G MAC/s: 2.18 s. With 1024 columns it would
+    # be 0.27 s and go through. The arrays are lazy and never evaluated.
+    _stop_at_kernel_build(monkeypatch, builder)
+    n, d, v = 32768, 4096, 256
+    per_token = mx.zeros((n,))
+    with pytest.raises(LaunchBudgetError):
+        launcher(
+            mx.zeros((n, d)), mx.zeros((v, d)), mx.zeros((n,), dtype=mx.int32),
+            per_token, per_token, per_token,
+            row_tiles=4, tile=8192, rate_macs_per_s=1010e9,
+        )
+
+
+@pytest.mark.parametrize("kind", ["dense", "quantized"])
+def test_forward_launchers_check_the_real_vocabulary_size(
+    monkeypatch: pytest.MonkeyPatch, kind: str,
+) -> None:
+    # 1024 * 4096 * 1024 = 2**32 MACs: exactly 1 s at 2**32 MAC/s passes the check, one
+    # MAC/s slower is refused. The arrays are lazy and never evaluated.
+    n, d, v = 1024, 1024, 4096
+    hidden, targets = mx.zeros((n, d)), mx.zeros((n,), dtype=mx.int32)
+
+    def run(rate: float) -> None:
+        if kind == "dense":
+            forward(hidden, mx.zeros((v, d)), targets,
+                    row_tiles=4, tile=8192, rate_macs_per_s=rate)
+        else:
+            q = QuantSpec(
+                w_q=mx.zeros((v, d // 8), dtype=mx.uint32), scales=mx.zeros((v, d // 64)),
+                biases=mx.zeros((v, d // 64)), group_size=64, bits=4,
+            )
+            launch.forward_quantized(hidden, q, targets,
+                                     row_tiles=4, tile=8192, rate_macs_per_s=rate)
+
+    _stop_at_kernel_build(monkeypatch, "_dense_kernel" if kind == "dense" else "_quant_kernel")
+    with pytest.raises(_KernelBuiltError):
+        run(4294967296.0)
+    with pytest.raises(LaunchBudgetError):
+        run(4294967295.0)
+
+
 @pytest.mark.metal
 def test_calibrated_rate_is_plausible_and_cached() -> None:
     r1 = calibrated_rate(row_tiles=4, dtype=mx.bfloat16, n=2048, d=256, v=4096)
     r2 = calibrated_rate(row_tiles=4, dtype=mx.bfloat16, n=2048, d=256, v=4096)
     assert r1 == r2                       # cache hit — no second probe dispatch
     assert 1e9 < r1 < 1e14                # a real rate, post safety factor
+
+
+@pytest.mark.metal
+def test_calibrated_rate_quantized_is_plausible(monkeypatch: pytest.MonkeyPatch) -> None:
+    # empty cache: another test's rate in the same n bucket must not answer for this shape
+    monkeypatch.setattr(launch, "_RATE_CACHE", {})
+    rate = launch.calibrated_rate_quantized(
+        row_tiles=4, dtype=mx.bfloat16, n=2048, d=256, v=4096,
+    )
+    # Upper bound: about 10 times the rate recorded on an M1 Max, halved as it is here. A
+    # timing that does not wait for the GPU reads far higher and should not pass.
+    assert 1e9 < rate < 1e13
 
 
 @pytest.mark.metal
