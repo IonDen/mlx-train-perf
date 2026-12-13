@@ -255,6 +255,7 @@ def test_chunked_impl_quantized_head_matches_naive() -> None:
 
 
 @pytest.mark.metal
+@pytest.mark.usefixtures("fixed_kernel_rate")
 def test_kernel_impl_gradient_parity_all_reductions(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("mlx_train_perf._compat._installed_mlx_version", lambda: "0.31.2")
     hidden, head, targets = _dense(64, 32, 1000)
@@ -275,6 +276,7 @@ def test_kernel_impl_gradient_parity_all_reductions(monkeypatch: pytest.MonkeyPa
 
 
 @pytest.mark.metal
+@pytest.mark.usefixtures("fixed_kernel_rate")
 def test_kernel_impl_forward_value_parity_and_no_aux_leak(monkeypatch: pytest.MonkeyPatch) -> None:
     """The vjp never reads the main output, so a sign/scale bug in nll leaves every
     gradient test green while training ascends — the VALUE must be checked through the
@@ -291,6 +293,7 @@ def test_kernel_impl_forward_value_parity_and_no_aux_leak(monkeypatch: pytest.Mo
 
 
 @pytest.mark.metal
+@pytest.mark.usefixtures("fixed_kernel_rate")
 def test_kernel_impl_nonuniform_cotangent_parity(monkeypatch: pytest.MonkeyPatch) -> None:
     """reduction='none' + weighted sum is EXACTLY the adapter's (nll*mask)/ntoks shape;
     mean/sum feed the vjp a uniform cotangent, which hides per-row broadcast bugs."""
@@ -313,6 +316,7 @@ def test_kernel_impl_nonuniform_cotangent_parity(monkeypatch: pytest.MonkeyPatch
 
 
 @pytest.mark.metal
+@pytest.mark.usefixtures("fixed_kernel_rate")
 def test_kernel_impl_quantized_head_d_hidden_parity(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("mlx_train_perf._compat._installed_mlx_version", lambda: "0.31.2")
     mx.random.seed(23)
@@ -339,6 +343,7 @@ def test_kernel_impl_quantized_head_d_hidden_parity(monkeypatch: pytest.MonkeyPa
 
 
 @pytest.mark.metal
+@pytest.mark.usefixtures("fixed_kernel_rate")
 def test_kernel_impl_quantized_forward_value_parity_and_no_aux_leak(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -375,6 +380,7 @@ def test_kernel_impl_quantized_forward_value_parity_and_no_aux_leak(
 
 
 @pytest.mark.metal
+@pytest.mark.usefixtures("fixed_kernel_rate")
 def test_kernel_impl_frozen_dense_head_parity(monkeypatch: pytest.MonkeyPatch) -> None:
     """Covers the KERNEL + frozen-dense-head branch (w captured by closure, no d_head
     path) — distinct code from the trainable-kernel branch above and from the
