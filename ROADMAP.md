@@ -2,6 +2,15 @@
 
 ## Released
 
+### 0.10.3 - 2026-12-24
+- A bug-fix release. From 0.1.0 to 0.10.2, the fused loss could reuse the same random numbers
+  at later steps, with no error, so dropout dropped the same entries again. Upgrade if you
+  train with dropout or draw other random numbers from MLX while you train, and train again if
+  you used dropout and the result matters to you. Loss values and gradients for the same
+  inputs, training that draws no random numbers, and `impl="chunked"` are not affected. The
+  release also makes the fused loss stop less often with `LaunchBudgetError` when the
+  vocabulary is small.
+
 ### 0.10.2 - 2026-12-13
 - A security release that raises the minimum transformers to 5.17.0. If you installed the
   `mlx-lm` extra and your transformers is older, run `pip install -U "mlx-train-perf[mlx-lm]"`.
