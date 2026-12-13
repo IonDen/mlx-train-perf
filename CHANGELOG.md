@@ -6,11 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-24
+
+A bug-fix release. Upgrade if you train with dropout, or draw other random numbers from MLX
+while you train.
+
 ### Fixed
+- Training through the fused loss could reuse the same random numbers at later steps, with no
+  error, so dropout dropped the same entries again. The loss measures the GPU's speed the first
+  time it sees a new batch size group: up to 512 tokens in a batch, up to 1,024, up to 2,048,
+  and so on. That measurement reset MLX's random state. A compiled training step that took the
+  measurement reset it every time it ran.
+  - Affected: 0.1.0 to 0.10.2, when training draws random numbers from MLX after the first
+    loss call. Dropout above 0 is the usual case. How many steps repeat depends on your batch
+    sizes and your training loop. The reset also replaced the seed you set, so runs with
+    different seeds drew the same numbers after that call.
+  - Not affected: loss values and gradients for the same inputs. Training that draws no random
+    numbers, such as mlx-lm's `train()` with dropout 0. `impl="chunked"`.
+  - What to do: upgrade. If you trained with dropout and the result matters to you, train it
+    again. We did not measure how much the repeats cost. If you train Qwen 3.5 GatedDelta, a
+    plain upgrade can move mlx to a version where that training is refused, so use
+    `pip install -U "mlx-train-perf[mlx-lm]" "mlx==0.32.0" "mlx-lm==0.31.3"`. If you cannot
+    upgrade yet, `make_loss_fn(model, impl="chunked")` avoids the problem and uses more memory.
+  - How we know: the code has reset the random state since 0.1.0. We reproduced the repeats with
+    mlx 0.32.5 and mlx-lm 0.32.2 on a tiny model, with the Metal kernel replaced by the same math
+    in plain MLX. A seeded run on 0.10.3 draws different numbers than on 0.10.2.
 - With a vocabulary smaller than 8,192 entries, the fused loss could stop with
-  `LaunchBudgetError` on a slow or busy GPU, or with a very large batch, because the time estimate
-  counted 8,192 columns. It now counts the real vocabulary size, but at least 1,024 and at most
-  8,192 columns.
+  `LaunchBudgetError` on a slow or busy GPU, or with a very large batch, because the time
+  estimate counted 8,192 columns. It now counts the real vocabulary size, but at least 1,024
+  and at most one tile of 8,192 columns.
 
 ## [0.10.2] - 2026-12-13
 
@@ -907,6 +931,7 @@ Silicon, with an mlx-lm adapter, a RAM-fit planner, and a benchmark harness.
   `ROADMAP.md`).
 - Architectures: Llama and Qwen3 only. Training: LoRA / QLoRA. Apple Silicon only.
 
+[0.10.3]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.3
 [0.10.2]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.2
 [0.10.1]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.1
 [0.10.0]: https://github.com/IonDen/mlx-train-perf/releases/tag/v0.10.0
