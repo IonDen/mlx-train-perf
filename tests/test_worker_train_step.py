@@ -12,6 +12,7 @@ The wired-limit re-assert mechanism this module cares about is exercised at TWO 
     or a real checkpoint, and every test below monkeypatches it. No test in this file
     loads a real pretrained model.
 """
+import gc
 import json
 import statistics
 import sys
@@ -76,6 +77,9 @@ _BASE_PARAMS: dict[str, object] = {
 def test_run_train_step_ours_reports_expected_fields(monkeypatch: pytest.MonkeyPatch) -> None:
     _stub_load(monkeypatch)
     install_guardrails()
+    # Arrays that earlier tests left in reference cycles count in the memory baseline. If
+    # Python frees them during the measurement, the peak reads below that baseline.
+    gc.collect()
     fields = worker.run_train_step(dict(_BASE_PARAMS))
 
     assert len(fields["tokens_per_sec_all"]) == 2  # type: ignore[arg-type]

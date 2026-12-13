@@ -36,6 +36,8 @@ from mlx_train_perf.core.loss import linear_cross_entropy
 from mlx_train_perf.data.packing import build_row
 from mlx_train_perf.errors import AdapterError
 
+pytestmark = pytest.mark.usefixtures("fixed_kernel_rate")
+
 # Gate A (bf16) measured max |ΔO| 1.5625e-2 (1 bf16 ULP), rounded up one sig-fig.
 PACKED_ROPE_TOL = 2e-2
 

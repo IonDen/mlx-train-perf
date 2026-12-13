@@ -39,6 +39,7 @@ def test_loss_runs_under_compile_with_validation_skipped(impl: str) -> None:
 
 
 @pytest.mark.metal
+@pytest.mark.usefixtures("fixed_kernel_rate")
 def test_kernel_loss_runs_under_compile_with_validation_skipped() -> None:
     hidden, head, targets = _fixture()
 

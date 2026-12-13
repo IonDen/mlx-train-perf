@@ -5,6 +5,7 @@ All staleness/identity logic is pure and default-lane (no model loads); the
 at a tiny synthetic shape with `impl="naive"`/`"chunked"` -- fast, no Metal JIT, no
 `--run-metal`/`--run-smoke` gate needed.
 """
+import gc
 import json
 import math
 import subprocess
@@ -610,6 +611,9 @@ def test_run_conditions_stale_artifact_not_served_as_ok_when_worker_fails_silent
 
 
 def test_run_loss_layer_dense_naive_reports_expected_fields() -> None:
+    # Arrays that earlier tests left in reference cycles count in the memory baseline. If
+    # Python frees them during the measurement, the peak reads below that baseline.
+    gc.collect()
     # shape large enough that `g_mac_per_s` (rounded to 3 decimals) doesn't round away
     # to 0.000 under call-overhead noise at a truly tiny n/d/v -- see `_tiny_loss_layer`.
     fields = worker.run_loss_layer({"n": 64, "d": 64, "v": 128, "dtype": "float32",

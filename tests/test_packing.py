@@ -336,6 +336,7 @@ def test_assert_pack_time_monotone_raises_on_non_monotone_seg_start() -> None:
 
 
 @pytest.mark.metal
+@pytest.mark.usefixtures("fixed_kernel_rate")
 def test_validate_never_called_on_the_loss_path(monkeypatch: pytest.MonkeyPatch) -> None:
     """`make_packed_loss_fn`'s forward walk builds a `PackedMask` (adapters/mlx_lm.py) but
     never calls `.validate()` -- the packer's own pack-time assert (this file, above) is

@@ -1,11 +1,12 @@
 import warnings
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 import mlx.core as mx
 import pytest
 
 from mlx_train_perf.bench import artifacts
 from mlx_train_perf.core.guards import install_guardrails
+from mlx_train_perf.core.kernel import launch
 
 _GATED = ("metal", "smoke", "benchmark", "network", "guard")
 
@@ -50,6 +51,28 @@ needs_long_context_room = pytest.mark.skipif(
     int(mx.device_info()["memory_size"]) < 24 * 1024**3,
     reason="oracle backward at long T needs >= 24 GiB device memory",
 )
+
+
+# The loss kernel's rate measured at a production shape, 2,423.7 G MAC/s: the number
+# `test_check_budget_passes_measured_production_rate` (test_kernel_guard.py) uses.
+_MEASURED_KERNEL_RATE = 2.42e12
+
+
+@pytest.fixture
+def fixed_kernel_rate(monkeypatch: pytest.MonkeyPatch) -> None:
+    """For tests that check loss values: the loss kernel's launch budget no longer depends
+    on how fast the GPU was while it was measured. On a shared runner one slow measurement
+    stays in the rate cache, and the budget check then refuses every later test that reads it.
+
+    The probe dispatch and its evaluation still run, also while `mx.compile` traces, and the
+    budget check still runs. Only the measured time is replaced. Tests about calibration,
+    caching or refusal must not use this."""
+    def _calibrate(*, measure: Callable[[int], float], start_tile: int, **_shape: int) -> float:
+        measure(start_tile)
+        return _MEASURED_KERNEL_RATE
+
+    monkeypatch.setattr(launch, "_RATE_CACHE", {})
+    monkeypatch.setattr(launch, "calibrate", _calibrate)
 
 
 @pytest.fixture(autouse=True)
