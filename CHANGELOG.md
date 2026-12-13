@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- With a vocabulary smaller than 8,192 entries, the fused loss could stop with
+  `LaunchBudgetError` on a slow or busy GPU, or with a very large batch, because the time estimate
+  counted 8,192 columns. It now counts the real vocabulary size, but at least 1,024 and at most
+  8,192 columns.
+
 ## [0.10.2] - 2026-12-13
 
 A security release: it raises the minimum transformers to 5.17.0. Upgrade if you installed

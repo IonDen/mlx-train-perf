@@ -32,6 +32,13 @@ from mlx_train_perf.errors import LaunchBudgetError, UnsupportedHeadError
 
 MAX_DISPATCH_SECONDS = 1.0
 MAX_TOTAL_SECONDS = 60.0
+# One dispatch is projected with at least this many columns, also when v is smaller. The
+# matrix kernels compute whole 32-column blocks, a dispatch has costs that do not shrink with
+# v, and the cached rate can come from a wider dispatch. On an M1 Max, narrow dispatches took
+# time about in proportion to their columns, and the first dispatch after a pause took about the
+# same extra time whatever its width; other GPUs have not been measured. The minimum never
+# exceeds the tile: a tile below 1,024 counts as itself.
+MIN_PROJECTED_COLUMNS = 1024
 
 FLOOR_RATE = 10e9        # G MAC/s floor: v0-class, slowest rate ever measured for any variant
 SAFETY_FACTOR = 0.5      # halve the measured rate: covers session drift (~12% measured) plus
@@ -60,9 +67,12 @@ def _dense_kernel(row_tiles: int) -> _MetalKernel:
     return cast(_MetalKernel, kernel)
 
 
-def check_budget(*, n: int, d: int, v: int, tile: int, rate_macs_per_s: float) -> None:
+def check_budget(*, n: int, d: int, v: int, tile: int, rate_macs_per_s: float,
+                 min_columns: int = MIN_PROJECTED_COLUMNS) -> None:
     """Refuse-before-launch: the GPU watchdog SIGABRT is uncatchable."""
-    per_dispatch = n * tile * d / rate_macs_per_s
+    # every launch loop covers columns v0..min(v0 + tile, v): its widest dispatch is min(tile, v)
+    # backward launchers pass min_columns=tile: their caller's rate may be a forward rate
+    per_dispatch = n * min(tile, max(v, min_columns)) * d / rate_macs_per_s
     total = n * v * d / rate_macs_per_s
     if per_dispatch > MAX_DISPATCH_SECONDS or total > MAX_TOTAL_SECONDS:
         raise LaunchBudgetError(
@@ -138,15 +148,16 @@ def backward_dhidden(
     user-metal-kernels workflow-and-gotchas.md). The fp32 accumulator is cast down to
     `hidden.dtype` exactly once, after the last tile launch.
 
-    Backward recomputes logits tile-wise AND scatter-accumulates into d_hidden — roughly
-    2x the forward's per-tile MAC count — so `check_budget` is called at half the supplied
-    rate: this scales BOTH the per-dispatch and total-time projections by the same 2x
-    factor `check_budget`'s own n*tile*d / n*v*d model uses for the forward.
+    `rate_macs_per_s` must be this kernel's own measured rate (n*v*d divided by the time of
+    a full run over v), not the forward's: the backward kernels run at very different
+    speeds. `check_budget` is called at half the supplied rate, which doubles both the
+    per-dispatch and the total projection.
     """
     n, d = hidden.shape
     v = w.shape[0]
     if rate_macs_per_s is not None:
-        check_budget(n=n, d=d, v=v, tile=tile, rate_macs_per_s=rate_macs_per_s / 2.0)
+        check_budget(n=n, d=d, v=v, tile=tile, rate_macs_per_s=rate_macs_per_s / 2.0,
+                     min_columns=tile)
     rows = 8 * row_tiles
     row_blocks = (n + rows - 1) // rows
     kernel = _backward_dhidden_kernel(row_tiles)
@@ -206,14 +217,15 @@ def backward_dhidden_mma(
     GEMM-B output-structure choice, cross-checked against `core.chunked.chunked_backward`
     (the proven oracle) and the v0 `backward_dhidden` kernel (two kernels, one truth).
 
-    Backward recomputes logits tile-wise AND accumulates into d_hidden — roughly 2x the
-    forward's per-tile MAC count — so `check_budget` is called at half the supplied rate,
-    the same accounting `backward_dhidden` uses.
+    `rate_macs_per_s` must be this kernel's own measured rate (n*v*d divided by the time of
+    a full run over v), not the forward's: the backward kernels run at very different
+    speeds. `check_budget` is called at half the supplied rate, as in `backward_dhidden`.
     """
     n, d = hidden.shape
     v = w.shape[0]
     if rate_macs_per_s is not None:
-        check_budget(n=n, d=d, v=v, tile=tile, rate_macs_per_s=rate_macs_per_s / 2.0)
+        check_budget(n=n, d=d, v=v, tile=tile, rate_macs_per_s=rate_macs_per_s / 2.0,
+                     min_columns=tile)
     rows = 8 * row_tiles
     row_blocks = (n + rows - 1) // rows
     kernel = _backward_dhidden_mma_kernel(row_tiles)
@@ -291,14 +303,15 @@ def backward_dw(
     whole — while halving the transient concat buffer's footprint (fp32 (v, d) -> bf16
     (v, d) at concat time, ~2.49 GB instead of ~4.98 GB at the production shape).
 
-    Backward recomputes logits tile-wise AND scatter-accumulates into d_w — roughly 2x the
-    forward's per-tile MAC count, same accounting `backward_dhidden` uses — so
-    `check_budget` is called at half the supplied rate.
+    `rate_macs_per_s` must be this kernel's own measured rate (n*v*d divided by the time of
+    a full run over v), not the forward's: the backward kernels run at very different
+    speeds. `check_budget` is called at half the supplied rate, as in `backward_dhidden`.
     """
     n, d = hidden.shape
     v = w.shape[0]
     if rate_macs_per_s is not None:
-        check_budget(n=n, d=d, v=v, tile=tile, rate_macs_per_s=rate_macs_per_s / 2.0)
+        check_budget(n=n, d=d, v=v, tile=tile, rate_macs_per_s=rate_macs_per_s / 2.0,
+                     min_columns=tile)
     rows = 8 * row_tiles
     row_blocks = (n + rows - 1) // rows
     kernel = _backward_dw_kernel(row_tiles)
