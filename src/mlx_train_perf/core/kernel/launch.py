@@ -452,12 +452,19 @@ def calibrate(*, measure: Callable[[int], float], n: int, d: int, v: int,
     return n * tile * d / max(median_s, 1e-9)
 
 
-def _probe_hidden(*, dtype: mx.Dtype, n: int, d: int) -> mx.array:
+def _probe_keys() -> tuple[mx.array, mx.array, mx.array]:
+    """Fixed keys for the probe's hidden rows, weights and targets. Probe data never comes
+    from MLX's global random state: the first loss call may run while `mx.compile` traces a
+    training step, and reseeding there makes later steps repeat the same dropout masks."""
+    key_hidden, key_w, key_targets = mx.random.split(mx.random.key(0), 3)
+    return key_hidden, key_w, key_targets
+
+
+def _probe_hidden(*, dtype: mx.Dtype, n: int, d: int, key: mx.array) -> mx.array:
     # Random probe data, NOT zeros: all-zero buffers are the best case for Apple's
     # lossless memory compression and could optimistically bias this safety-relevant
-    # rate (T8 review finding). Seeded for determinism.
-    mx.random.seed(0)
-    hidden = mx.random.normal((n, d)).astype(dtype)
+    # rate. The fixed key makes it the same data every time.
+    hidden = mx.random.normal((n, d), key=key).astype(dtype)
     mx.eval(hidden)
     return hidden
 
@@ -471,13 +478,14 @@ def calibrated_rate(*, row_tiles: int, dtype: mx.Dtype, n: int, d: int, v: int) 
     key = ("dense", row_tiles, str(dtype), _n_bucket(n))
     if key in _RATE_CACHE:
         return _RATE_CACHE[key]
-    hidden = _probe_hidden(dtype=dtype, n=n, d=d)
+    key_hidden, key_w, key_targets = _probe_keys()
+    hidden = _probe_hidden(dtype=dtype, n=n, d=d, key=key_hidden)
     probes: dict[int, tuple[mx.array, mx.array]] = {}
 
     def measure(tile: int) -> float:
         if tile not in probes:
-            w = (mx.random.normal((tile, d)) * 0.05).astype(dtype)
-            targets = mx.random.randint(0, tile, (n,))
+            w = (mx.random.normal((tile, d), key=key_w) * 0.05).astype(dtype)
+            targets = mx.random.randint(0, tile, (n,), key=key_targets)
             mx.eval(w, targets)
             probes[tile] = (w, targets)
             # Metal JIT compiles on the first dispatch at a new tile, and GPU clocks/
@@ -506,13 +514,14 @@ def calibrated_rate_quantized(*, row_tiles: int, dtype: mx.Dtype, n: int, d: int
     key = ("quantized", row_tiles, str(dtype), _n_bucket(n))
     if key in _RATE_CACHE:
         return _RATE_CACHE[key]
-    hidden = _probe_hidden(dtype=dtype, n=n, d=d)
+    key_hidden, key_w, key_targets = _probe_keys()
+    hidden = _probe_hidden(dtype=dtype, n=n, d=d, key=key_hidden)
     probes: dict[int, tuple[QuantSpec, mx.array]] = {}
 
     def measure(tile: int) -> float:
         if tile not in probes:
-            w = (mx.random.normal((tile, d)) * 0.05).astype(dtype)
-            targets = mx.random.randint(0, tile, (n,))
+            w = (mx.random.normal((tile, d), key=key_w) * 0.05).astype(dtype)
+            targets = mx.random.randint(0, tile, (n,), key=key_targets)
             w_q, scales, biases = mx.quantize(w, group_size=64, bits=4)
             mx.eval(w_q, scales, biases, targets)
             q = QuantSpec(w_q=w_q, scales=scales, biases=biases, group_size=64, bits=4)
